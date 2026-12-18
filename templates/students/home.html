@@ -1,0 +1,379 @@
+
+{% extends "base.html" %}
+
+{% block title %}Home | D-CDR CBT Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* HERO SECTION */
+    .home-hero {
+        background: linear-gradient(120deg, #102f52 0%, #1c4c78 65%, #286b9b 100%);
+        border-radius: 22px;
+        padding: 50px 45px;
+        color: white;
+        position: relative;
+        overflow: hidden;
+        min-height: 280px;
+        display: flex;
+        align-items: center;
+    }
+
+    .home-hero::before {
+        content: "";
+        position: absolute;
+        width: 300px;
+        height: 300px;
+        border: 45px solid rgba(255,255,255,.06);
+        border-radius: 50%;
+        right: -65px;
+        top: -100px;
+    }
+
+    .home-hero::after {
+        content: "";
+        position: absolute;
+        width: 170px;
+        height: 170px;
+        border: 25px solid rgba(228,182,79,.12);
+        border-radius: 50%;
+        right: 110px;
+        bottom: -115px;
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 2;
+        max-width: 650px;
+    }
+
+    .hero-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(255,255,255,.13);
+        border: 1px solid rgba(255,255,255,.2);
+        padding: 8px 14px;
+        border-radius: 30px;
+        color: #ffe3a0;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        margin-bottom: 20px;
+    }
+
+    .home-hero h1 {
+        font-size: clamp(28px, 4vw, 43px);
+        font-weight: 800;
+        line-height: 1.2;
+        letter-spacing: -1.5px;
+        margin-bottom: 15px;
+    }
+
+    .home-hero p {
+        color: #d6e4f2;
+        font-size: 14px;
+        line-height: 1.9;
+        max-width: 530px;
+    }
+
+    .hero-icon {
+        position: absolute;
+        right: 9%;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 1;
+        color: rgba(255,255,255,.13);
+        font-size: 125px;
+    }
+
+    /* SECTION HEADING */
+    .section-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 22px;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .section-heading h3 {
+        color: #102f52;
+        font-size: 21px;
+        font-weight: 800;
+        margin-bottom: 5px;
+    }
+
+    .section-heading p {
+        color: #8190a5;
+        font-size: 12px;
+        margin: 0;
+    }
+
+    .course-count {
+        background: #fff5dc;
+        color: #9b701d;
+        border-radius: 30px;
+        padding: 8px 14px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    /* COURSE CARDS */
+    .course-card {
+        border: 1px solid #e8edf4;
+        border-radius: 17px;
+        padding: 22px;
+        background: white;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        transition: all .3s ease;
+        box-shadow: 0 5px 18px rgba(16,47,82,.035);
+    }
+
+    .course-card:hover {
+        transform: translateY(-6px);
+        border-color: #d6e3f0;
+        box-shadow: 0 14px 30px rgba(16,47,82,.10);
+    }
+
+    .course-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .course-icon {
+        width: 46px;
+        height: 46px;
+        background: #edf4fa;
+        color: #173d67;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 13px;
+        font-size: 21px;
+    }
+
+    .course-code {
+        background: #fff5dc;
+        color: #946b1c;
+        padding: 7px 11px;
+        font-size: 10px;
+        font-weight: 800;
+        border-radius: 7px;
+        letter-spacing: .5px;
+    }
+
+    .course-card h5 {
+        color: #173d67;
+        font-weight: 800;
+        font-size: 16px;
+        line-height: 1.5;
+        margin-bottom: 9px;
+    }
+
+    .course-description {
+        color: #8190a5;
+        font-size: 12px;
+        line-height: 1.8;
+        flex-grow: 1;
+        margin-bottom: 22px;
+    }
+
+    .course-btn {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 9px;
+        padding: 12px;
+        font-size: 12px;
+    }
+
+    .course-btn i {
+        transition: transform .2s ease;
+    }
+
+    .course-btn:hover i {
+        transform: translateX(4px);
+    }
+
+    /* EMPTY STATE */
+    .empty-state {
+        background: white;
+        border: 1px dashed #d6e0eb;
+        border-radius: 17px;
+        padding: 55px 20px;
+        text-align: center;
+    }
+
+    .empty-icon {
+        width: 65px;
+        height: 65px;
+        background: #edf4fa;
+        color: #173d67;
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+        margin: 0 auto 18px;
+    }
+
+    .empty-state h5 {
+        color: #173d67;
+        font-weight: 800;
+    }
+
+    .empty-state p {
+        color: #8190a5;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    @media(max-width: 768px) {
+        .home-hero {
+            padding: 35px 24px;
+            min-height: 250px;
+        }
+
+        .hero-icon {
+            font-size: 85px;
+            right: 5%;
+            top: 80%;
+        }
+
+        .home-hero h1 {
+            max-width: 450px;
+        }
+
+        .course-card {
+            padding: 19px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<!-- HERO SECTION -->
+<section class="home-hero mb-5">
+
+    <div class="hero-content">
+
+        <span class="hero-label">
+            <i class="bi bi-mortarboard-fill"></i>
+            ONLINE EXAMINATION PORTAL
+        </span>
+
+        <h1>
+            Test Your Knowledge.<br>
+            Track Your Progress.
+        </h1>
+
+        <p>
+            Welcome to the D-CDR Computer-Based Testing Portal.
+            Explore available courses, take online examinations
+            and evaluate your academic progress.
+        </p>
+
+        <a href="#available-courses" class="btn btn-gold mt-2">
+            Explore Courses
+            <i class="bi bi-arrow-right ms-2"></i>
+        </a>
+
+    </div>
+
+    <i class="bi bi-journal-check hero-icon"></i>
+
+</section>
+
+
+<!-- COURSES SECTION -->
+<section id="available-courses">
+
+    <div class="section-heading">
+
+        <div>
+            <h3>Explore Available Courses</h3>
+            <p>Select a course to access its available examinations.</p>
+        </div>
+
+        <span class="course-count">
+            <i class="bi bi-book-half me-1"></i>
+            {{ courses|length }} Courses Available
+        </span>
+
+    </div>
+
+
+    <!-- COURSE GRID -->
+    <div class="row g-4">
+
+        {% for course in courses %}
+
+        <div class="col-sm-6 col-lg-4">
+
+            <div class="course-card">
+
+                <div class="course-top">
+
+                    <div class="course-icon">
+                        <i class="bi bi-journal-bookmark-fill"></i>
+                    </div>
+
+                    <span class="course-code">
+                        {{ course.code }}
+                    </span>
+
+                </div>
+
+                <h5>{{ course.title }}</h5>
+
+                <p class="course-description">
+                    {{ course.description|default:"Explore this course and test your understanding through available online examinations."|truncatewords:22 }}
+                </p>
+
+              <a href="{% url 'course_detail' course.slug %}"
+   class="btn btn-primary course-btn">
+
+    View Available Quizzes
+    <i class="bi bi-arrow-right"></i>
+
+</a>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="col-12">
+
+            <div class="empty-state">
+
+                <div class="empty-icon">
+                    <i class="bi bi-journal-x"></i>
+                </div>
+
+                <h5>No Courses Available Yet</h5>
+
+                <p>
+                    Courses will appear here once they have been published.
+                    Please check back later.
+                </p>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endblock %}

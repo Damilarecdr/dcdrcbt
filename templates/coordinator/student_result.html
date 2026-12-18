@@ -1,0 +1,213 @@
+
+{% extends "base.html" %}
+
+{% block title %}Student Result | D-CDR CBT Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+    .result-page {
+        max-width: 1000px;
+        margin: auto;
+        padding: 30px 15px 50px;
+    }
+
+    .result-header {
+        background: linear-gradient(120deg, #102b4e, #1d4d7a);
+        color: white;
+        padding: 28px;
+        border-radius: 15px;
+        margin-bottom: 22px;
+    }
+
+    .result-header h2 {
+        font-weight: 800;
+    }
+
+    .result-header p {
+        color: rgba(255,255,255,.75);
+        margin: 0;
+    }
+
+    .student-card,
+    .question-card {
+        background: white;
+        border: 1px solid #e3eaf2;
+        border-radius: 13px;
+        padding: 22px;
+        margin-bottom: 18px;
+    }
+
+    .student-card h4 {
+        color: #102b4e;
+        font-weight: 800;
+        margin-bottom: 15px;
+    }
+
+    .student-info {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 15px;
+    }
+
+    .info-label {
+        color: #718096;
+        font-size: 11px;
+        display: block;
+        margin-bottom: 5px;
+    }
+
+    .info-value {
+        color: #26364a;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .question-card h5 {
+        color: #102b4e;
+        font-weight: 800;
+        margin-bottom: 15px;
+    }
+
+    .answer-line {
+        font-size: 13px;
+        padding: 10px 12px;
+        border-radius: 7px;
+        margin-bottom: 8px;
+    }
+
+    .correct {
+        background: #e9f8ef;
+        color: #187542;
+    }
+
+    .incorrect {
+        background: #fff0f0;
+        color: #b42318;
+    }
+
+    .neutral {
+        background: #f2f5f9;
+        color: #526176;
+    }
+
+    .download-btn {
+        display: inline-block;
+        background: #102b4e;
+        color: white;
+        text-decoration: none;
+        padding: 12px 18px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 20px;
+    }
+
+    .download-btn:hover {
+        background: #1d4d7a;
+        color: white;
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="result-page">
+
+    <section class="result-header">
+        <h2>Student Examination Result</h2>
+        <p>{{ attempt.quiz.title }} · {{ attempt.quiz.code }}</p>
+    </section>
+
+    <a
+        href="{% url 'download_student_result' attempt.token %}"
+        class="download-btn"
+    >
+        ↓ Download Result as Word Document
+    </a>
+
+    <div class="student-card">
+
+        <h4>Student Information</h4>
+
+        <div class="student-info">
+
+            <div>
+                <span class="info-label">Student Name</span>
+                <span class="info-value">{{ attempt.student.full_name }}</span>
+            </div>
+
+            <div>
+                <span class="info-label">Department</span>
+                <span class="info-value">{{ attempt.student.department }}</span>
+            </div>
+
+            <div>
+                <span class="info-label">Score</span>
+                <span class="info-value">{{ attempt.score }}</span>
+            </div>
+
+            <div>
+                <span class="info-label">Date Submitted</span>
+                <span class="info-value">
+                    {{ attempt.submitted_at|date:"d M Y, h:i A" }}
+                </span>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <h4 style="color:#102b4e;font-weight:800;margin:25px 0 15px;">
+        Examination Review
+    </h4>
+
+    {% for item in question_reviews %}
+
+    <div class="question-card">
+
+        <h5>
+            Question {{ forloop.counter }}:
+            {{ item.question.text }}
+        </h5>
+
+        {% for option in item.question.options.all %}
+
+            <div class="answer-line
+                {% if option.is_correct %}correct
+                {% elif item.selected_option_id == option.id %}incorrect
+                {% else %}neutral{% endif %}">
+
+                <strong>{{ option.label }}.</strong>
+                {{ option.text }}
+
+                {% if option.is_correct %}
+                    ✓ Correct Answer
+                {% endif %}
+
+                {% if item.selected_option_id == option.id %}
+                    <strong> — Student's Answer</strong>
+                {% endif %}
+
+            </div>
+
+        {% endfor %}
+
+        {% if not item.selected_option %}
+            <div class="answer-line incorrect">
+                Student did not answer this question.
+            </div>
+        {% endif %}
+
+    </div>
+
+    {% empty %}
+
+        <p>No question review is available for this attempt.</p>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

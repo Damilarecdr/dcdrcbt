@@ -1,0 +1,89 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <div class="card p-4">
+
+        <h3>Edit Question</h3>
+
+        <p class="text-muted">
+            Quiz: {{ quiz.title }}
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label class="form-label">Question</label>
+                <textarea name="text"
+                          class="form-control"
+                          rows="4"
+                          required>{{ question.text }}</textarea>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Marks</label>
+                <input type="number"
+                       name="marks"
+                       class="form-control"
+                       value="{{ question.marks }}"
+                       min="1"
+                       required>
+            </div>
+
+            <hr>
+
+            <h5>Answer Options</h5>
+
+            {% for option in question.options.all %}
+
+            <div class="mb-3">
+                <label class="form-label">
+                    Option {{ option.label }}
+                </label>
+
+                <input type="text"
+                       name="option_{{ option.label }}"
+                       class="form-control"
+                       value="{{ option.text }}"
+                       required>
+            </div>
+
+            {% endfor %}
+
+            <div class="mb-3">
+                <label class="form-label">Correct Answer</label>
+
+                <select name="correct_answer"
+                        class="form-select"
+                        required>
+
+                    {% for option in question.options.all %}
+                    <option value="{{ option.label }}"
+                        {% if option.is_correct %}selected{% endif %}>
+                        Option {{ option.label }}
+                    </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Update Question
+            </button>
+
+            <a href="{% url 'question_list' quiz.pk %}"
+               class="btn btn-secondary">
+                Cancel
+            </a>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,512 @@
+{% extends "base.html" %}
+
+{% block title %}{{ quiz.title }} | D-CDR CBT Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --navy: #102b4e;
+        --navy-light: #1d4773;
+        --gold: #d6a642;
+        --background: #f4f7fb;
+        --border: #e7edf4;
+        --muted: #718096;
+    }
+
+    body {
+        background: var(--background);
+    }
+
+    .quiz-page {
+        max-width: 1200px;
+        margin: auto;
+        padding: 25px 15px 50px;
+    }
+
+    /* HERO */
+    .quiz-hero {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(120deg, #102b4e, #1d4d7a);
+        color: white;
+        padding: 35px;
+        border-radius: 20px;
+        margin-bottom: 25px;
+        box-shadow: 0 10px 25px rgba(16,43,78,.12);
+    }
+
+    .quiz-hero::after {
+        content: "";
+        position: absolute;
+        width: 230px;
+        height: 230px;
+        border: 35px solid rgba(255,255,255,.05);
+        border-radius: 50%;
+        right: -50px;
+        top: -110px;
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    .hero-label {
+        display: inline-block;
+        background: rgba(255,255,255,.12);
+        padding: 7px 13px;
+        border-radius: 30px;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        margin-bottom: 14px;
+    }
+
+    .quiz-hero h1 {
+        font-size: clamp(23px, 4vw, 34px);
+        font-weight: 800;
+        margin-bottom: 10px;
+        overflow-wrap: anywhere;
+    }
+
+    .quiz-course {
+        color: rgba(255,255,255,.75);
+        font-size: 14px;
+        margin-bottom: 22px;
+    }
+
+    .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .btn-gold-custom {
+        background: var(--gold);
+        color: #172b45;
+        border: none;
+        padding: 11px 18px;
+        border-radius: 9px;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 800;
+        transition: .2s;
+    }
+
+    .btn-gold-custom:hover {
+        background: #edbd58;
+        color: var(--navy);
+        transform: translateY(-2px);
+    }
+
+    .btn-light-custom {
+        background: rgba(255,255,255,.10);
+        border: 1px solid rgba(255,255,255,.3);
+        color: white;
+        padding: 11px 18px;
+        border-radius: 9px;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 700;
+        transition: .2s;
+    }
+
+    .btn-light-custom:hover {
+        background: white;
+        color: var(--navy);
+    }
+
+    /* STATS */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 17px;
+        margin-bottom: 28px;
+    }
+
+    .stat-card {
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 15px;
+        padding: 22px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        box-shadow: 0 4px 14px rgba(20,45,75,.035);
+    }
+
+    .stat-icon {
+        width: 49px;
+        height: 49px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        border-radius: 13px;
+        background: #edf3fa;
+        font-size: 21px;
+        flex-shrink: 0;
+    }
+
+    .stat-icon.gold {
+        background: #fff6df;
+    }
+
+    .stat-number {
+        color: var(--navy);
+        font-size: 25px;
+        font-weight: 800;
+    }
+
+    .stat-label {
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 700;
+        margin-top: 3px;
+    }
+
+    /* QUESTIONS PANEL */
+    .questions-panel {
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 17px;
+        overflow: hidden;
+        box-shadow: 0 4px 15px rgba(20,45,75,.035);
+    }
+
+    .panel-header {
+        padding: 23px 25px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .panel-title {
+        color: var(--navy);
+        font-size: 19px;
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .panel-subtitle {
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 5px;
+    }
+
+    .question-count {
+        background: #edf3fa;
+        color: var(--navy);
+        padding: 7px 12px;
+        border-radius: 30px;
+        font-size: 11px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .question-list {
+        padding: 8px 25px 20px;
+    }
+
+    .question-item {
+        display: flex;
+        gap: 15px;
+        padding: 19px 0;
+        border-bottom: 1px solid #edf1f5;
+    }
+
+    .question-item:last-child {
+        border-bottom: none;
+    }
+
+    .question-number {
+        width: 35px;
+        height: 35px;
+        border-radius: 10px;
+        background: #edf3fa;
+        color: var(--navy);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 12px;
+        font-weight: 800;
+        flex-shrink: 0;
+    }
+
+    .question-content {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .question-text {
+        color: #26364a;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.7;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+    }
+
+    .question-label {
+        display: inline-block;
+        margin-top: 7px;
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+    }
+
+    /* EMPTY STATE */
+    .empty-state {
+        padding: 55px 20px;
+        text-align: center;
+    }
+
+    .empty-icon {
+        width: 58px;
+        height: 58px;
+        background: #edf3fa;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        margin: 0 auto 15px;
+    }
+
+    .empty-state h4 {
+        color: var(--navy);
+        font-size: 17px;
+        font-weight: 800;
+        margin-bottom: 8px;
+    }
+
+    .empty-state p {
+        color: var(--muted);
+        font-size: 13px;
+        margin-bottom: 18px;
+    }
+
+    .back-link {
+        display: inline-block;
+        color: var(--navy-light);
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        margin-bottom: 18px;
+    }
+
+    .back-link:hover {
+        color: var(--gold);
+    }
+
+    @media (max-width: 600px) {
+        .quiz-page {
+            padding: 15px 10px 35px;
+        }
+
+        .quiz-hero {
+            padding: 25px 20px;
+            border-radius: 15px;
+        }
+
+        .stats-grid {
+            gap: 10px;
+        }
+
+        .stat-card {
+            padding: 15px 11px;
+            gap: 9px;
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            font-size: 17px;
+        }
+
+        .stat-number {
+            font-size: 21px;
+        }
+
+        .stat-label {
+            font-size: 9px;
+        }
+
+        .panel-header {
+            padding: 18px;
+        }
+
+        .question-list {
+            padding: 5px 18px 15px;
+        }
+
+        .question-item {
+            gap: 10px;
+        }
+
+        .question-text {
+            font-size: 13px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="quiz-page">
+
+    <a href="javascript:history.back()" class="back-link">
+        ← Back to Dashboard
+    </a>
+
+    <!-- QUIZ HEADER -->
+    <section class="quiz-hero">
+
+        <div class="hero-content">
+
+            <span class="hero-label">
+                D-CDR ACADEMY · QUIZ MANAGEMENT
+            </span>
+
+            <h1>{{ quiz.title }}</h1>
+
+            <p class="quiz-course">
+                📚 {{ quiz.course }}
+            </p>
+
+            <div class="hero-actions">
+
+                <a href="{% url 'docx_upload' quiz.pk %}"
+                   class="btn-gold-custom">
+                    ＋ Upload DOCX Questions
+                </a>
+
+                <a href="{% url 'quiz_edit' quiz.pk %}"
+                   class="btn-light-custom">
+                    ⚙ Edit Quiz Settings
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- QUIZ STATISTICS -->
+    <section class="stats-grid">
+
+        <div class="stat-card">
+            <div class="stat-icon">❓</div>
+
+            <div>
+                <div class="stat-number">
+                    {{ quiz.questions.count }}
+                </div>
+
+                <div class="stat-label">
+                    TOTAL QUESTIONS
+                </div>
+            </div>
+        </div>
+
+
+        <div class="stat-card">
+            <div class="stat-icon gold">⏱</div>
+
+            <div>
+                <div class="stat-number">
+                    {{ quiz.duration_minutes }}
+                </div>
+
+                <div class="stat-label">
+                    DURATION (MINUTES)
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+
+    <!-- QUESTIONS SECTION -->
+    <section class="questions-panel">
+
+        <div class="panel-header">
+
+            <div>
+                <h2 class="panel-title">
+                    Quiz Questions
+                </h2>
+
+                <p class="panel-subtitle">
+                    View all questions uploaded to this assessment.
+                </p>
+            </div>
+
+            <span class="question-count">
+                {{ quiz.questions.count }} Questions
+            </span>
+
+        </div>
+
+
+        <div class="question-list">
+
+            {% for q in quiz.questions.all %}
+
+            <div class="question-item">
+
+                <div class="question-number">
+                    {{ forloop.counter }}
+                </div>
+
+                <div class="question-content">
+
+                    <div class="question-text">
+                        {{ q.text }}
+                    </div>
+
+                    <span class="question-label">
+                        Question {{ forloop.counter }}
+                    </span>
+
+                </div>
+
+            </div>
+
+            {% empty %}
+
+            <div class="empty-state">
+
+                <div class="empty-icon">📝</div>
+
+                <h4>No Questions Added Yet</h4>
+
+                <p>
+                    This quiz is currently empty. Upload a DOCX file
+                    containing your questions to get started.
+                </p>
+
+                <a href="{% url 'docx_upload' quiz.pk %}"
+                   class="btn-gold-custom">
+                    Upload Questions
+                </a>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+        <a href="{% url 'coordinator_quiz_results' quiz.id %}">
+    View Examination Results
+</a>
+
+    </section>
+
+</div>
+
+{% endblock %}

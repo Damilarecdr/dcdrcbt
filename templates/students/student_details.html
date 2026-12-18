@@ -1,0 +1,424 @@
+
+{% extends "base.html" %}
+
+{% block title %}Student Information | D-CDR CBT Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+
+/* PAGE */
+.registration-wrapper {
+    max-width: 850px;
+    margin: 0 auto;
+}
+
+/* HEADER */
+.registration-hero {
+    background: linear-gradient(120deg, #102f52, #1c4c78, #286b9b);
+    border-radius: 20px;
+    padding: 32px;
+    color: white;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 27px;
+    box-shadow: 0 10px 25px rgba(16,47,82,.12);
+}
+
+.registration-hero::after {
+    content: "";
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    border: 35px solid rgba(255,255,255,.06);
+    border-radius: 50%;
+    right: -45px;
+    top: -100px;
+}
+
+.registration-hero-content {
+    position: relative;
+    z-index: 2;
+}
+
+.registration-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: rgba(228,182,79,.16);
+    border: 1px solid rgba(228,182,79,.3);
+    color: #ffdf91;
+    padding: 7px 13px;
+    border-radius: 30px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+}
+
+.registration-hero h1 {
+    font-size: clamp(24px, 4vw, 32px);
+    font-weight: 800;
+    letter-spacing: -.8px;
+    margin-bottom: 10px;
+}
+
+.registration-hero p {
+    color: #d5e4f2;
+    font-size: 13px;
+    line-height: 1.8;
+    margin: 0;
+}
+
+.registration-hero-icon {
+    position: absolute;
+    right: 9%;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 105px;
+    color: rgba(255,255,255,.12);
+}
+
+/* EXAM SUMMARY */
+.exam-summary {
+    background: white;
+    border: 1px solid #e8edf4;
+    border-radius: 14px;
+    padding: 19px 22px;
+    margin-bottom: 25px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    box-shadow: 0 4px 15px rgba(16,47,82,.035);
+}
+
+.summary-icon {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    background: #edf4fa;
+    color: #173d67;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 21px;
+}
+
+.summary-details small {
+    display: block;
+    color: #8190a5;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .7px;
+    margin-bottom: 5px;
+}
+
+.summary-details h5 {
+    color: #173d67;
+    font-size: 15px;
+    font-weight: 800;
+    margin: 0 0 4px;
+}
+
+.summary-details p {
+    color: #8190a5;
+    font-size: 11px;
+    margin: 0;
+}
+
+/* FORM CARD */
+.registration-card {
+    background: white;
+    border: 1px solid #e8edf4;
+    border-radius: 18px;
+    padding: 32px;
+    box-shadow: 0 7px 25px rgba(16,47,82,.045);
+}
+
+.form-heading {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding-bottom: 21px;
+    border-bottom: 1px solid #edf0f5;
+    margin-bottom: 25px;
+}
+
+.form-heading-icon {
+    width: 43px;
+    height: 43px;
+    background: #edf4fa;
+    color: #173d67;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+}
+
+.form-heading h5 {
+    color: #173d67;
+    font-weight: 800;
+    font-size: 16px;
+    margin-bottom: 4px;
+}
+
+.form-heading p {
+    color: #8190a5;
+    font-size: 11px;
+    margin: 0;
+}
+
+/* DJANGO FORM FIELDS */
+.registration-form p {
+    margin-bottom: 20px;
+}
+
+.registration-form label {
+    display: block;
+    color: #173d67;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.registration-form input,
+.registration-form select,
+.registration-form textarea {
+    display: block;
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid #dfe6ef;
+    border-radius: 9px;
+    font-size: 13px;
+    color: #26364a;
+    background: #fff;
+    transition: .25s;
+}
+
+.registration-form input:focus,
+.registration-form select:focus,
+.registration-form textarea:focus {
+    outline: none;
+    border-color: #477ba9;
+    box-shadow: 0 0 0 3px rgba(36,99,148,.1);
+}
+
+.registration-form .helptext {
+    display: block;
+    color: #8190a5;
+    font-size: 10px;
+    margin-top: 6px;
+}
+
+.registration-form ul.errorlist {
+    list-style: none;
+    padding: 0;
+    color: #c0392b;
+    font-size: 11px;
+    margin: 5px 0;
+}
+
+.registration-form input[type="checkbox"] {
+    width: auto;
+    display: inline-block;
+}
+
+/* PRIVACY NOTICE */
+.privacy-notice {
+    background: #f1f6fb;
+    border: 1px solid #e1eaf3;
+    border-radius: 11px;
+    padding: 15px;
+    display: flex;
+    gap: 12px;
+    margin-top: 25px;
+    margin-bottom: 25px;
+}
+
+.privacy-notice i {
+    color: #286b9b;
+    font-size: 19px;
+}
+
+.privacy-notice p {
+    color: #64748b;
+    font-size: 11px;
+    line-height: 1.8;
+    margin: 0;
+}
+
+/* SUBMIT BUTTON */
+.continue-btn {
+    width: 100%;
+    background: linear-gradient(110deg, #173d67, #286b9b);
+    color: white;
+    border: none;
+    padding: 15px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 800;
+    transition: .25s;
+    box-shadow: 0 7px 18px rgba(23,61,103,.16);
+}
+
+.continue-btn:hover {
+    background: linear-gradient(110deg, #102f52, #1c4c78);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgba(23,61,103,.22);
+}
+
+.continue-btn i {
+    margin-left: 8px;
+}
+
+/* FOOTER TEXT */
+.secure-text {
+    text-align: center;
+    color: #8190a5;
+    font-size: 10px;
+    margin-top: 20px;
+}
+
+.secure-text i {
+    color: #218653;
+    margin-right: 5px;
+}
+
+/* RESPONSIVE */
+@media(max-width: 576px) {
+    .registration-hero {
+        padding: 26px 21px;
+    }
+
+    .registration-hero-icon {
+        font-size: 70px;
+        right: 4%;
+        top: 85%;
+    }
+
+    .registration-card {
+        padding: 22px 18px;
+    }
+
+    .exam-summary {
+        padding: 16px;
+    }
+}
+
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="registration-wrapper">
+
+    <!-- HEADER -->
+    <section class="registration-hero">
+
+        <div class="registration-hero-content">
+
+            <span class="registration-label">
+                <i class="bi bi-person-badge-fill"></i>
+                STUDENT VERIFICATION
+            </span>
+
+            <h1>Before You Begin</h1>
+
+            <p>
+                Please provide your information accurately
+                to proceed with your online examination.
+            </p>
+
+        </div>
+
+        <i class="bi bi-mortarboard-fill registration-hero-icon"></i>
+
+    </section>
+
+
+    <!-- EXAM SUMMARY -->
+    <div class="exam-summary">
+
+        <div class="summary-icon">
+            <i class="bi bi-journal-check"></i>
+        </div>
+
+        <div class="summary-details">
+
+            <small>SELECTED EXAMINATION</small>
+
+            <h5>{{ quiz.title }}</h5>
+
+            <p>
+                {{ quiz.course.code }} — {{ quiz.course.title }}
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- REGISTRATION FORM -->
+    <div class="registration-card">
+
+        <div class="form-heading">
+
+            <div class="form-heading-icon">
+                <i class="bi bi-person-lines-fill"></i>
+            </div>
+
+            <div>
+                <h5>Student Information</h5>
+                <p>Complete the form below to continue.</p>
+            </div>
+
+        </div>
+
+
+        <form method="post" class="registration-form">
+
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+
+            <!-- PRIVACY NOTICE -->
+            <div class="privacy-notice">
+
+                <i class="bi bi-shield-lock-fill"></i>
+
+                <p>
+                    <strong>Your information matters.</strong>
+                    Ensure that all details provided are correct.
+                    Your information will be used for examination
+                    identification and record purposes.
+                </p>
+
+            </div>
+
+
+            <!-- SUBMIT -->
+            <button type="submit" class="btn continue-btn">
+
+                Continue to Examination
+
+                <i class="bi bi-arrow-right-circle-fill"></i>
+
+            </button>
+
+        </form>
+
+
+        <div class="secure-text">
+            <i class="bi bi-shield-check"></i>
+            D-CDR CBT Portal · Student Examination Registration
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

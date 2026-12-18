@@ -1,0 +1,653 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ quiz.title }} | D-CDR CBT Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+
+/* PAGE BACKGROUND */
+.exam-page {
+    max-width: 1050px;
+    margin: 0 auto;
+}
+
+/* BREADCRUMB */
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #728096;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 23px;
+    transition: .2s;
+}
+
+.back-link:hover {
+    color: #173d67;
+}
+
+/* EXAM HERO */
+.exam-hero {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(120deg, #102f52, #1c4c78, #286b9b);
+    border-radius: 22px;
+    padding: 40px;
+    color: white;
+    margin-bottom: 27px;
+    box-shadow: 0 12px 30px rgba(16,47,82,.13);
+}
+
+.exam-hero::before {
+    content: "";
+    position: absolute;
+    width: 270px;
+    height: 270px;
+    border: 40px solid rgba(255,255,255,.055);
+    border-radius: 50%;
+    right: -60px;
+    top: -110px;
+}
+
+.exam-hero::after {
+    content: "";
+    position: absolute;
+    width: 150px;
+    height: 150px;
+    border: 25px solid rgba(228,182,79,.12);
+    border-radius: 50%;
+    right: 160px;
+    bottom: -105px;
+}
+
+.exam-hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 720px;
+}
+
+.exam-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 30px;
+    background: rgba(228,182,79,.16);
+    border: 1px solid rgba(228,182,79,.3);
+    color: #ffdf91;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+    margin-bottom: 20px;
+}
+
+.exam-hero h1 {
+    font-size: clamp(25px, 4vw, 37px);
+    font-weight: 800;
+    letter-spacing: -1px;
+    line-height: 1.3;
+    margin-bottom: 13px;
+}
+
+.exam-hero p {
+    color: #d8e5f2;
+    font-size: 13px;
+    line-height: 1.9;
+    margin-bottom: 0;
+}
+
+.exam-hero-icon {
+    position: absolute;
+    right: 8%;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 125px;
+    color: rgba(255,255,255,.12);
+}
+
+/* COURSE BREADCRUMB */
+.course-reference {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #f5d98e;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+/* STATISTICS */
+.exam-stats {
+    margin-bottom: 28px;
+}
+
+.stat-card {
+    background: white;
+    border: 1px solid #e8edf4;
+    border-radius: 15px;
+    padding: 21px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    box-shadow: 0 5px 18px rgba(16,47,82,.035);
+    transition: .25s;
+}
+
+.stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 24px rgba(16,47,82,.08);
+}
+
+.stat-icon {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 13px;
+    background: #edf4fa;
+    color: #173d67;
+    font-size: 21px;
+}
+
+.stat-info small {
+    display: block;
+    color: #8190a5;
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.stat-info h4 {
+    color: #173d67;
+    font-size: 21px;
+    font-weight: 800;
+    margin: 0;
+}
+
+/* MAIN CONTENT CARDS */
+.content-card {
+    background: white;
+    border: 1px solid #e8edf4;
+    border-radius: 17px;
+    padding: 27px;
+    height: 100%;
+    box-shadow: 0 5px 20px rgba(16,47,82,.035);
+}
+
+.content-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.content-heading-icon {
+    width: 40px;
+    height: 40px;
+    background: #edf4fa;
+    color: #173d67;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+}
+
+.content-heading h5 {
+    font-size: 15px;
+    font-weight: 800;
+    color: #173d67;
+    margin: 0;
+}
+
+.content-heading small {
+    font-size: 11px;
+    color: #8190a5;
+}
+
+/* INSTRUCTIONS */
+.exam-instructions {
+    color: #64748b;
+    font-size: 13px;
+    line-height: 2;
+    white-space: normal;
+}
+
+/* GUIDELINES */
+.guideline-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 17px;
+}
+
+.guideline-item:last-child {
+    margin-bottom: 0;
+}
+
+.guideline-check {
+    width: 25px;
+    height: 25px;
+    min-width: 25px;
+    background: #e9f7ef;
+    color: #218653;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+}
+
+.guideline-item p {
+    font-size: 12px;
+    color: #64748b;
+    line-height: 1.8;
+    margin: 0;
+}
+
+/* WARNING */
+.exam-warning {
+    background: #fff8e8;
+    border: 1px solid #f4e4bd;
+    border-radius: 12px;
+    padding: 17px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.exam-warning i {
+    color: #b98219;
+    font-size: 19px;
+}
+
+.exam-warning h6 {
+    color: #8a641d;
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 5px;
+}
+
+.exam-warning p {
+    color: #927b4e;
+    font-size: 11px;
+    line-height: 1.8;
+    margin: 0;
+}
+
+/* EXAM ACTION */
+.exam-action {
+    background: white;
+    border: 1px solid #e8edf4;
+    border-radius: 17px;
+    padding: 25px;
+    margin-top: 25px;
+    box-shadow: 0 5px 20px rgba(16,47,82,.035);
+}
+
+.action-heading {
+    color: #173d67;
+    font-size: 16px;
+    font-weight: 800;
+    margin-bottom: 7px;
+}
+
+.action-description {
+    color: #8190a5;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.start-btn {
+    background: linear-gradient(110deg, #173d67, #286b9b);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 15px 25px;
+    font-size: 13px;
+    font-weight: 800;
+    min-width: 220px;
+    box-shadow: 0 7px 18px rgba(23,61,103,.18);
+    transition: .25s;
+}
+
+.start-btn:hover {
+    background: linear-gradient(110deg, #102f52, #1c4c78);
+    color: white;
+    transform: translateY(-3px);
+    box-shadow: 0 11px 23px rgba(23,61,103,.25);
+}
+
+.start-btn i {
+    margin-left: 8px;
+    transition: .2s;
+}
+
+.start-btn:hover i {
+    transform: translateX(4px);
+}
+
+/* UNAVAILABLE */
+.unavailable-box {
+    background: #fff1f0;
+    border: 1px solid #f5d3d0;
+    border-radius: 11px;
+    padding: 15px 18px;
+    color: #b0443b;
+    font-size: 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* RESPONSIVE */
+@media(max-width: 768px) {
+    .exam-hero {
+        padding: 29px 23px;
+    }
+
+    .exam-hero-icon {
+        font-size: 80px;
+        right: 4%;
+        top: 85%;
+    }
+
+    .content-card {
+        padding: 21px;
+    }
+
+    .exam-action {
+        text-align: center;
+    }
+
+    .start-btn {
+        width: 100%;
+    }
+}
+
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="exam-page">
+
+    <!-- BACK NAVIGATION -->
+    <a href="{% url 'course_detail' quiz.course.pk %}" class="back-link">
+        <i class="bi bi-arrow-left"></i>
+        Back to {{ quiz.course.code }}
+    </a>
+
+
+    <!-- EXAMINATION HEADER -->
+    <section class="exam-hero">
+
+        <div class="exam-hero-content">
+
+            <span class="exam-label">
+                <i class="bi bi-shield-check"></i>
+                D-CDR ONLINE EXAMINATION
+            </span>
+
+            <div class="course-reference">
+                <i class="bi bi-book-fill"></i>
+                {{ quiz.course.code }} — {{ quiz.course.title }}
+            </div>
+
+            <h1>{{ quiz.title }}</h1>
+
+            <p>
+                Welcome to your examination briefing page.
+                Carefully review the examination details and
+                instructions before proceeding.
+            </p>
+
+        </div>
+
+        <i class="bi bi-file-earmark-text exam-hero-icon"></i>
+
+    </section>
+
+
+    <!-- EXAMINATION STATISTICS -->
+    <div class="row g-3 exam-stats">
+
+        <div class="col-12 col-sm-4">
+            <div class="stat-card">
+
+                <div class="stat-icon">
+                    <i class="bi bi-clock-history"></i>
+                </div>
+
+                <div class="stat-info">
+                    <small>EXAM DURATION</small>
+                    <h4>{{ quiz.duration_minutes }}</h4>
+                    <small>Minutes</small>
+                </div>
+
+            </div>
+        </div>
+
+
+        <div class="col-12 col-sm-4">
+            <div class="stat-card">
+
+                <div class="stat-icon">
+                    <i class="bi bi-patch-question"></i>
+                </div>
+
+                <div class="stat-info">
+                    <small>TOTAL QUESTIONS</small>
+                    <h4>{{ quiz.questions.count }}</h4>
+                    <small>Questions</small>
+                </div>
+
+            </div>
+        </div>
+
+
+        <div class="col-12 col-sm-4">
+            <div class="stat-card">
+
+                <div class="stat-icon">
+                    <i class="bi bi-award"></i>
+                </div>
+
+                <div class="stat-info">
+                    <small>TOTAL MARKS</small>
+                    <h4>{{ quiz.total_marks }}</h4>
+                    <small>Available marks</small>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- EXAMINATION INFORMATION -->
+    <div class="row g-4">
+
+        <!-- INSTRUCTIONS -->
+        <div class="col-lg-7">
+
+            <div class="content-card">
+
+                <div class="content-heading">
+
+                    <div class="content-heading-icon">
+                        <i class="bi bi-info-circle-fill"></i>
+                    </div>
+
+                    <div>
+                        <h5>Examination Instructions</h5>
+                        <small>Please read carefully before starting.</small>
+                    </div>
+
+                </div>
+
+                <div class="exam-instructions">
+                    {% if quiz.instructions %}
+                        {{ quiz.instructions|linebreaksbr }}
+                    {% else %}
+                        Please read all examination questions carefully
+                        and follow the instructions provided during the
+                        examination.
+                    {% endif %}
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- GUIDELINES -->
+        <div class="col-lg-5">
+
+            <div class="content-card">
+
+                <div class="content-heading">
+
+                    <div class="content-heading-icon">
+                        <i class="bi bi-list-check"></i>
+                    </div>
+
+                    <div>
+                        <h5>Important Guidelines</h5>
+                        <small>Things to remember.</small>
+                    </div>
+
+                </div>
+
+
+                <div class="guideline-item">
+                    <span class="guideline-check">
+                        <i class="bi bi-check-lg"></i>
+                    </span>
+
+                    <p>
+                        Ensure you have a stable internet connection
+                        before starting the examination.
+                    </p>
+                </div>
+
+
+                <div class="guideline-item">
+                    <span class="guideline-check">
+                        <i class="bi bi-check-lg"></i>
+                    </span>
+
+                    <p>
+                        Read every question carefully before selecting
+                        your answer.
+                    </p>
+                </div>
+
+
+                <div class="guideline-item">
+                    <span class="guideline-check">
+                        <i class="bi bi-check-lg"></i>
+                    </span>
+
+                    <p>
+                        Manage your time effectively throughout
+                        the examination.
+                    </p>
+                </div>
+
+
+                <div class="guideline-item">
+                    <span class="guideline-check">
+                        <i class="bi bi-check-lg"></i>
+                    </span>
+
+                    <p>
+                        Ensure you submit your examination before
+                        the allocated time expires.
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- WARNING -->
+    <div class="exam-warning">
+
+        <i class="bi bi-exclamation-triangle-fill"></i>
+
+        <div>
+            <h6>Important Notice</h6>
+
+            <p>
+                Once you begin the examination, the allocated time
+                will start counting down. Ensure you are ready before
+                proceeding.
+            </p>
+        </div>
+
+    </div>
+
+
+    <!-- START EXAMINATION -->
+    <div class="exam-action">
+
+        <div class="row align-items-center g-3">
+
+            <div class="col-lg-7">
+
+                <h5 class="action-heading">
+                    Are you ready to begin?
+                </h5>
+
+                <p class="action-description mb-0">
+                    Review the information above and proceed
+                    when you are ready to take this examination.
+                </p>
+
+            </div>
+
+
+            <div class="col-lg-5 text-lg-end">
+
+                {% if open %}
+
+                 <a href="{% url 'start_attempt' quiz.code quiz.slug %}"
+   class="btn btn-primary">
+    Start Examination
+    <i class="bi bi-arrow-right"></i>
+</a>
+
+                {% else %}
+
+                    <div class="unavailable-box justify-content-center">
+
+                        <i class="bi bi-lock-fill"></i>
+
+                        Examination Currently Unavailable
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

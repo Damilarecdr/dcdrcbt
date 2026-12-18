@@ -1,0 +1,386 @@
+
+{% extends "base.html" %}
+
+{% block title %}Review Imported Questions | D-CDR CBT Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background: #f3f6fb;
+    }
+
+    .preview-wrapper {
+        max-width: 1050px;
+        margin: 30px auto;
+    }
+
+    .preview-header {
+        background: linear-gradient(120deg, #102f52, #245987);
+        color: white;
+        padding: 25px;
+        border-radius: 15px;
+        margin-bottom: 22px;
+    }
+
+    .preview-header h2 {
+        font-weight: 800;
+        margin-bottom: 8px;
+    }
+
+    .preview-header p {
+        color: rgba(255,255,255,.8);
+        margin-bottom: 0;
+    }
+
+    .summary-card {
+        background: white;
+        padding: 18px;
+        border-radius: 13px;
+        border: 1px solid #e5eaf1;
+        margin-bottom: 20px;
+    }
+
+    .question-card {
+        background: white;
+        border: 1px solid #e5eaf1;
+        border-radius: 14px;
+        padding: 24px;
+        margin-bottom: 18px;
+        box-shadow: 0 3px 12px rgba(0,0,0,.03);
+    }
+
+    .question-heading {
+        display: flex;
+        align-items: flex-start;
+        gap: 13px;
+        margin-bottom: 18px;
+    }
+
+    .question-number {
+        background: #eaf1f9;
+        color: #173d67;
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        flex-shrink: 0;
+    }
+
+    .question-text {
+        color: #183653;
+        font-size: 17px;
+        font-weight: 600;
+        line-height: 1.9;
+        flex: 1;
+        min-width: 0;
+    }
+
+    .option-item {
+        background: #f8fafc;
+        border: 1px solid #e7edf5;
+        padding: 14px 16px;
+        border-radius: 10px;
+        margin-top: 10px;
+        color: #35465b;
+        line-height: 1.8;
+    }
+
+    .option-label {
+        color: #173d67;
+        font-weight: 800;
+        margin-right: 8px;
+    }
+
+    .correct-option {
+        background: #e9f8ef;
+        border-color: #b8e6c9;
+    }
+
+    .correct-badge {
+        font-size: 11px;
+        margin-left: 8px;
+    }
+
+    .warning-card {
+        background: #fff4e5;
+        border: 1px solid #f3d29b;
+        color: #925c12;
+        padding: 12px;
+        border-radius: 9px;
+        margin-top: 15px;
+        font-size: 13px;
+    }
+
+    .math-content {
+        max-width: 100%;
+        overflow-x: auto;
+        overflow-y: hidden;
+    }
+
+    .math-content mjx-container {
+        max-width: 100%;
+        overflow-x: auto;
+        overflow-y: hidden;
+    }
+
+    mjx-container[display="true"] {
+        margin: 15px 0 !important;
+        padding: 5px 0;
+    }
+
+    .submit-card {
+        background: white;
+        border: 1px solid #e5eaf1;
+        border-radius: 14px;
+        padding: 22px;
+        text-align: center;
+        margin-top: 25px;
+    }
+
+    @media(max-width: 576px) {
+        .question-card {
+            padding: 17px;
+        }
+
+        .question-text {
+            font-size: 15px;
+        }
+
+        .option-item {
+            padding: 12px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="container preview-wrapper">
+
+    <!-- HEADER -->
+    <div class="preview-header">
+
+        <span class="badge bg-light text-dark mb-2">
+            DOCX QUESTION IMPORT
+        </span>
+
+        <h2>Review Imported Questions</h2>
+
+        <p>
+            {{ quiz.title }}
+        </p>
+
+        <p class="mt-2">
+            Check all questions, mathematical equations,
+            options and correct answers before importing.
+        </p>
+
+    </div>
+
+
+    <!-- SUMMARY -->
+    <div class="summary-card">
+
+        <div class="d-flex justify-content-between flex-wrap gap-2">
+
+            <div>
+                <h5 class="fw-bold mb-1">
+                    Import Summary
+                </h5>
+
+                <small class="text-muted">
+                    Questions extracted from your DOCX document.
+                </small>
+            </div>
+
+            <div class="text-end">
+                <h3 class="fw-bold text-primary mb-0">
+                    {{ questions|length }}
+                </h3>
+
+                <small class="text-muted">
+                    Questions found
+                </small>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- QUESTIONS -->
+    {% for q in questions %}
+
+    <div class="question-card">
+
+        <div class="question-heading">
+
+            <div class="question-number">
+                {{ forloop.counter }}
+            </div>
+
+            <div class="question-text math-content">
+                {{ q.text|linebreaksbr }}
+            </div>
+
+        </div>
+
+
+        <!-- OPTIONS -->
+        <div class="options-container">
+
+            {% for o in q.options %}
+
+            <div class="option-item math-content
+                {% if o.label == q.answer %}
+                    correct-option
+                {% endif %}
+            ">
+
+                <span class="option-label">
+                    {{ o.label }}.
+                </span>
+
+                {{ o.text|linebreaksbr }}
+
+                {% if o.label == q.answer %}
+
+                    <span class="badge text-bg-success correct-badge">
+                        Correct Answer
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+
+        <!-- WARNING -->
+        {% if q.warning %}
+
+        <div class="warning-card">
+
+            <i class="bi bi-exclamation-triangle me-1"></i>
+
+            <strong>Review required:</strong>
+
+            {{ q.warning }}
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+    {% empty %}
+
+    <div class="alert alert-warning">
+        No questions detected. Check your DOCX document format.
+    </div>
+
+    {% endfor %}
+
+
+    <!-- IMPORT BUTTON -->
+    {% if questions %}
+
+    <div class="submit-card">
+
+        <i class="bi bi-shield-check fs-1 text-success"></i>
+
+        <h5 class="fw-bold mt-2">
+            Confirm Question Import
+        </h5>
+
+        <p class="text-muted">
+            Ensure all questions, options and answer keys
+            are correct before saving them to your quiz.
+        </p>
+
+        <form method="post">
+
+            {% csrf_token %}
+
+            <a href="{% url 'docx_upload' quiz.pk %}"
+               class="btn btn-outline-secondary me-2">
+                Cancel
+            </a>
+
+            <button
+                type="submit"
+                class="btn btn-primary px-4"
+                {% if questions|length == 0 %}disabled{% endif %}
+            >
+                <i class="bi bi-check-circle me-1"></i>
+                Confirm and Import
+            </button>
+
+        </form>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<!-- MATHJAX CONFIGURATION -->
+<script>
+window.MathJax = {
+    tex: {
+        inlineMath: [
+            ['\\(', '\\)'],
+            ['$', '$']
+        ],
+
+        displayMath: [
+            ['\\[', '\\]'],
+            ['$$', '$$']
+        ],
+
+        processEscapes: true,
+
+        packages: {
+            '[+]': ['ams']
+        }
+    },
+
+    options: {
+        skipHtmlTags: [
+            'script',
+            'noscript',
+            'style',
+            'textarea',
+            'pre',
+            'code'
+        ]
+    },
+
+    chtml: {
+        scale: 1.1,
+        matchFontHeight: false
+    },
+
+    startup: {
+        typeset: true
+    }
+};
+</script>
+
+<script
+    defer
+    src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+</script>
+
+{% endblock %}

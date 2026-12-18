@@ -1,0 +1,409 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ course.code }} | D-CDR CBT Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* BREADCRUMB */
+    .breadcrumb-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #728096;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 22px;
+        transition: .2s;
+    }
+
+    .breadcrumb-link:hover {
+        color: #173d67;
+    }
+
+    /* COURSE HEADER */
+    .course-hero {
+        background: linear-gradient(120deg, #102f52, #246394);
+        border-radius: 20px;
+        padding: 38px;
+        color: white;
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 35px;
+        box-shadow: 0 10px 28px rgba(16,47,82,.12);
+    }
+
+    .course-hero::after {
+        content: "";
+        position: absolute;
+        width: 240px;
+        height: 240px;
+        border: 35px solid rgba(255,255,255,.06);
+        border-radius: 50%;
+        right: -55px;
+        top: -100px;
+    }
+
+    .course-hero-content {
+        position: relative;
+        z-index: 2;
+        max-width: 700px;
+    }
+
+    .course-label {
+        display: inline-block;
+        background: rgba(228,182,79,.17);
+        color: #ffdf91;
+        border: 1px solid rgba(228,182,79,.3);
+        padding: 7px 13px;
+        border-radius: 7px;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        margin-bottom: 17px;
+    }
+
+    .course-hero h1 {
+        font-size: clamp(24px, 4vw, 34px);
+        font-weight: 800;
+        letter-spacing: -.8px;
+        line-height: 1.3;
+        margin-bottom: 12px;
+    }
+
+    .course-hero p {
+        color: #d5e4f2;
+        font-size: 13px;
+        line-height: 1.9;
+        margin-bottom: 0;
+    }
+
+    .course-hero-icon {
+        position: absolute;
+        right: 9%;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 115px;
+        color: rgba(255,255,255,.12);
+    }
+
+    /* SECTION HEADER */
+    .quiz-section-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 22px;
+    }
+
+    .quiz-section-heading h3 {
+        color: #102f52;
+        font-size: 21px;
+        font-weight: 800;
+        margin-bottom: 5px;
+    }
+
+    .quiz-section-heading p {
+        color: #8190a5;
+        font-size: 12px;
+        margin-bottom: 0;
+    }
+
+    .quiz-count {
+        background: #edf4fa;
+        color: #173d67;
+        padding: 8px 13px;
+        border-radius: 30px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    /* QUIZ CARD */
+    .quiz-card {
+        background: white;
+        border: 1px solid #e8edf4;
+        border-radius: 16px;
+        padding: 23px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        transition: all .3s ease;
+        box-shadow: 0 5px 18px rgba(16,47,82,.035);
+    }
+
+    .quiz-card:hover {
+        transform: translateY(-5px);
+        border-color: #d6e3f0;
+        box-shadow: 0 13px 28px rgba(16,47,82,.09);
+    }
+
+    .quiz-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 20px;
+    }
+
+    .quiz-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 13px;
+        background: #edf4fa;
+        color: #173d67;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+    }
+
+    .quiz-tag {
+        background: #fff5dc;
+        color: #946b1c;
+        padding: 7px 10px;
+        border-radius: 7px;
+        font-size: 10px;
+        font-weight: 800;
+    }
+
+    .quiz-card h5 {
+        color: #173d67;
+        font-weight: 800;
+        font-size: 16px;
+        line-height: 1.5;
+        margin-bottom: 18px;
+    }
+
+    /* QUIZ INFORMATION */
+    .quiz-info {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        border-top: 1px solid #edf0f5;
+        border-bottom: 1px solid #edf0f5;
+        padding: 15px 0;
+        margin-bottom: 20px;
+    }
+
+    .quiz-info-item {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        color: #728096;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .quiz-info-item i {
+        color: #b58a32;
+        font-size: 15px;
+    }
+
+    .quiz-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        width: 100%;
+        padding: 12px;
+        margin-top: auto;
+        font-size: 12px;
+    }
+
+    .quiz-btn i {
+        transition: transform .2s ease;
+    }
+
+    .quiz-btn:hover i {
+        transform: translateX(4px);
+    }
+
+    /* EMPTY STATE */
+    .empty-state {
+        background: white;
+        border: 1px dashed #d6e0eb;
+        border-radius: 17px;
+        padding: 55px 20px;
+        text-align: center;
+    }
+
+    .empty-icon {
+        width: 65px;
+        height: 65px;
+        background: #edf4fa;
+        color: #173d67;
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+        margin: 0 auto 18px;
+    }
+
+    .empty-state h5 {
+        color: #173d67;
+        font-weight: 800;
+        margin-bottom: 8px;
+    }
+
+    .empty-state p {
+        color: #8190a5;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    @media(max-width: 768px) {
+        .course-hero {
+            padding: 28px 22px;
+        }
+
+        .course-hero-icon {
+            font-size: 75px;
+            right: 5%;
+            top: 85%;
+        }
+
+        .quiz-card {
+            padding: 19px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<!-- BACK NAVIGATION -->
+<a href="/" class="breadcrumb-link">
+    <i class="bi bi-arrow-left"></i>
+    All Courses
+</a>
+
+
+<!-- COURSE INFORMATION -->
+<section class="course-hero">
+
+    <div class="course-hero-content">
+
+        <span class="course-label">
+            <i class="bi bi-book-half me-1"></i>
+            COURSE INFORMATION
+        </span>
+
+        <h1>{{ course.code }} — {{ course.title }}</h1>
+
+        <p>
+            {{ course.description|default:"Explore the available examinations for this course and assess your understanding." }}
+        </p>
+
+    </div>
+
+    <i class="bi bi-journal-check course-hero-icon"></i>
+
+</section>
+
+
+<!-- QUIZZES SECTION -->
+<section>
+
+    <div class="quiz-section-heading">
+
+        <div>
+            <h3>Available Examinations</h3>
+            <p>Select an examination below to view its details.</p>
+        </div>
+
+        <span class="quiz-count">
+            <i class="bi bi-clipboard-check me-1"></i>
+            {{ quizzes|length }} Quizzes Available
+        </span>
+
+    </div>
+
+
+    <!-- QUIZ GRID -->
+    <div class="row g-4">
+
+        {% for quiz in quizzes %}
+
+        <div class="col-md-6 col-lg-4">
+
+            <div class="quiz-card">
+
+                <div class="quiz-top">
+
+                    <div class="quiz-icon">
+                        <i class="bi bi-file-earmark-text-fill"></i>
+                    </div>
+
+                    <span class="quiz-tag">
+                        ONLINE EXAM
+                    </span>
+
+                </div>
+
+
+                <h5>{{ quiz.title }}</h5>
+
+
+                <div class="quiz-info">
+
+                    <div class="quiz-info-item">
+                        <i class="bi bi-clock"></i>
+                        <span>{{ quiz.duration_minutes }} Minutes</span>
+                    </div>
+
+                    <div class="quiz-info-item">
+                        <i class="bi bi-patch-question"></i>
+                        <span>{{ quiz.questions.count }} Questions</span>
+                    </div>
+
+                </div>
+
+
+<a href="{% url 'quiz_detail' quiz.code quiz.slug %}"
+   class="btn btn-primary quiz-btn">
+
+    View Examination
+    <i class="bi bi-arrow-right"></i>
+
+</a>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="col-12">
+
+            <div class="empty-state">
+
+                <div class="empty-icon">
+                    <i class="bi bi-clipboard-x"></i>
+                </div>
+
+                <h5>No Examinations Available</h5>
+
+                <p>
+                    There are currently no quizzes published for this course.
+                    Please check back later.
+                </p>
+
+                <a href="/" class="btn btn-primary mt-4">
+                    <i class="bi bi-arrow-left me-2"></i>
+                    Back to Courses
+                </a>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endblock %}

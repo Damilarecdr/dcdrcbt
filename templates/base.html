@@ -1,0 +1,802 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#020817">
+
+    <title>{% block title %}D-CDR CBT Portal{% endblock %}</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        :root {
+            color-scheme: light;
+
+            /* DARK BLUE GRADIENT THEME */
+            --navy: #020817;
+            --navy-dark: #020817;
+            --navy-light: #071B49;
+            --blue: #0B2D65;
+
+            --blue-gradient: linear-gradient(
+                135deg,
+                rgba(2, 8, 23, 0.8),
+                rgba(7, 27, 73, 0.9),
+                rgba(11, 45, 101, 0.85)
+            );
+
+            /* GOLD ACCENTS */
+            --gold: #d7a83e;
+            --gold-light: #f8e9bf;
+
+            /* PAGE COLORS */
+            --page: #f4f7fb;
+            --surface: #ffffff;
+
+            --text: #25364a;
+            --muted: #8291a5;
+            --border: #e7edf4;
+
+            /* SHADOWS */
+            --shadow-sm: 0 4px 15px rgba(2, 8, 23, .045);
+            --shadow-md: 0 12px 30px rgba(2, 8, 23, .085);
+
+            --radius: 16px;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            margin: 0;
+
+            color: var(--text);
+
+            background:
+                radial-gradient(
+                    circle at 5% 5%,
+                    rgba(11, 45, 101, .045),
+                    transparent 350px
+                ),
+                var(--page);
+
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        /* ==============================
+           NAVIGATION
+        ============================== */
+
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 1030;
+
+            padding: 13px 0;
+
+            background: linear-gradient(
+                135deg,
+                #020817,
+                #071B49,
+                #0B2D65
+            );
+
+            border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+            box-shadow: 0 4px 20px rgba(2, 8, 23, 0.25);
+        }
+
+        .navbar .container {
+            min-height: 48px;
+        }
+
+        .navbar-brand {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+
+            padding: 0;
+
+            color: #fff !important;
+            font-size: 25px;
+            font-weight: 800;
+            line-height: 1;
+
+            letter-spacing: -1px;
+        }
+
+        .brand-mark {
+            color: var(--gold);
+        }
+
+        .brand-subtitle {
+            margin-top: 7px;
+
+            color: #c0cce0;
+            font-size: 8px;
+            font-weight: 700;
+            letter-spacing: 2.2px;
+        }
+
+        .navbar-nav {
+            align-items: center;
+            gap: 6px;
+        }
+
+        .navbar .nav-link {
+            display: inline-flex;
+            align-items: center;
+
+            padding: 10px 15px !important;
+
+            border: 1px solid transparent;
+            border-radius: 9px;
+
+            color: #e4edf7 !important;
+
+            font-size: 12px;
+            font-weight: 600;
+
+            transition: .25s ease;
+        }
+
+        .navbar .nav-link:hover {
+            color: var(--gold) !important;
+            background: rgba(255,255,255,.09);
+            border-color: rgba(255,255,255,.10);
+        }
+
+        .navbar .nav-link i {
+            margin-right: 8px;
+            font-size: 15px;
+        }
+
+        .navbar-toggler {
+            padding: 7px 10px;
+            border: 1px solid rgba(255,255,255,.3);
+            border-radius: 9px;
+        }
+
+        .navbar-toggler:focus {
+            box-shadow: 0 0 0 3px rgba(215,168,62,.2);
+        }
+
+        /* ==============================
+           PAGE LAYOUT
+        ============================== */
+
+        main {
+            flex: 1;
+            width: 100%;
+        }
+
+        .page-wrapper {
+            width: 100%;
+            min-height: 70vh;
+            padding-top: 38px;
+            padding-bottom: 65px;
+        }
+
+        /* ==============================
+           HERO SECTION
+        ============================== */
+
+        .hero {
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+
+            padding: clamp(28px, 5vw, 48px);
+
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,.12);
+
+            color: white;
+
+            background: linear-gradient(
+                135deg,
+                rgba(2, 8, 23, 0.8),
+                rgba(7, 27, 73, 0.9),
+                rgba(11, 45, 101, 0.85)
+            );
+
+            box-shadow: var(--shadow-md);
+        }
+
+        .hero::after {
+            content: "";
+            position: absolute;
+            z-index: -1;
+
+            width: 260px;
+            height: 260px;
+
+            right: -100px;
+            bottom: -160px;
+
+            border: 1px solid rgba(255,255,255,.12);
+            border-radius: 50%;
+
+            box-shadow:
+                0 0 0 25px rgba(255,255,255,.025),
+                0 0 0 50px rgba(255,255,255,.02);
+        }
+
+        .hero h1 {
+            margin-bottom: 12px;
+
+            font-size: clamp(25px, 4vw, 38px);
+            font-weight: 800;
+            line-height: 1.25;
+            letter-spacing: -1px;
+        }
+
+        .hero p {
+            max-width: 680px;
+            margin-bottom: 0;
+
+            color: #d2deef;
+            font-size: 13px;
+            line-height: 1.9;
+        }
+
+        /* ==============================
+           SECTION HEADINGS
+        ============================== */
+
+        .section-title {
+            margin-bottom: 6px;
+
+            color: var(--navy);
+            font-size: 21px;
+            font-weight: 800;
+            letter-spacing: -.5px;
+        }
+
+        .section-subtitle {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        /* ==============================
+           CARDS
+        ============================== */
+
+        .card {
+            overflow: hidden;
+
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+
+            background: var(--surface);
+            box-shadow: var(--shadow-sm);
+
+            transition: transform .25s ease, box-shadow .25s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .card-header {
+            padding: 17px 22px;
+
+            color: var(--navy);
+            background: #fff;
+
+            border-bottom: 1px solid var(--border);
+
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .card-body {
+            padding: 24px;
+        }
+
+        .card-footer {
+            padding: 15px 22px;
+
+            background: #fafbfd;
+            border-top: 1px solid var(--border);
+        }
+
+        /* ==============================
+           BUTTONS
+        ============================== */
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+
+            padding: 10px 18px;
+
+            border-radius: 9px;
+
+            font-size: 12px;
+            font-weight: 700;
+
+            transition: all .2s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-primary {
+            color: white;
+            background: #071B49;
+            border-color: #071B49;
+
+            box-shadow: 0 4px 10px rgba(7,27,73,.15);
+        }
+
+        .btn-primary:hover {
+            color: white;
+            background: #0B2D65;
+            border-color: #0B2D65;
+        }
+
+        .btn-gold {
+            color: var(--navy-dark);
+            background: var(--gold);
+            border: 1px solid var(--gold);
+        }
+
+        .btn-gold:hover {
+            color: var(--navy-dark);
+            background: #e8bd5c;
+            border-color: #e8bd5c;
+        }
+
+        .btn-outline-primary {
+            color: #071B49;
+            border-color: #c7d5e4;
+        }
+
+        .btn-outline-primary:hover {
+            color: white;
+            background: #071B49;
+            border-color: #071B49;
+        }
+
+        /* ==============================
+           FORMS
+        ============================== */
+
+        .form-label {
+            margin-bottom: 8px;
+
+            color: #071B49;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .form-control,
+        .form-select {
+            min-height: 44px;
+            padding: 10px 13px;
+
+            color: var(--text);
+            background-color: white;
+
+            border: 1px solid #dce5ef;
+            border-radius: 9px;
+
+            font-family: inherit;
+            font-size: 13px;
+
+            transition: .2s ease;
+        }
+
+        textarea.form-control {
+            min-height: 110px;
+        }
+
+        .form-control::placeholder {
+            color: #a4afbd;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #0B2D65;
+            box-shadow: 0 0 0 3px rgba(11,45,101,.12);
+        }
+
+        .form-check-input:checked {
+            background-color: #071B49;
+            border-color: #071B49;
+        }
+
+        /* ==============================
+           TABLES
+        ============================== */
+
+        .table-responsive {
+            border-radius: 11px;
+        }
+
+        .table {
+            margin-bottom: 0;
+
+            color: var(--text);
+            font-size: 12px;
+            vertical-align: middle;
+        }
+
+        .table thead th {
+            padding: 15px 14px;
+
+            color: #071B49;
+            background: #e9eef7;
+
+            border-bottom: 0;
+
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: .3px;
+            white-space: nowrap;
+        }
+
+        .table tbody td {
+            padding: 14px;
+            border-color: var(--border);
+        }
+
+        .table tbody tr {
+            transition: background .15s ease;
+        }
+
+        .table tbody tr:hover {
+            background: #f1f5fb;
+        }
+
+        /* ==============================
+           ALERTS
+        ============================== */
+
+        .alert {
+            padding: 14px 17px;
+
+            border: 1px solid transparent;
+            border-radius: 11px;
+
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .alert-info {
+            color: #243b66;
+            background: #eef2fa;
+            border-color: #d6deed;
+        }
+
+        .alert-success {
+            color: #23623d;
+            background: #effaf3;
+            border-color: #d4eadc;
+        }
+
+        .alert-warning {
+            color: #795b13;
+            background: #fff9e9;
+            border-color: #f3e5bd;
+        }
+
+        .alert-danger {
+            color: #8b3030;
+            background: #fff2f2;
+            border-color: #f1d5d5;
+        }
+
+        /* ==============================
+           BADGES
+        ============================== */
+
+        .badge {
+            padding: 6px 10px;
+            border-radius: 6px;
+
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .15px;
+        }
+
+        .muted {
+            color: var(--muted) !important;
+        }
+
+        /* ==============================
+           FOOTER
+        ============================== */
+
+        .footer {
+            position: relative;
+            overflow: hidden;
+
+            margin-top: auto;
+            padding: 25px 0;
+
+            color: #c5d3e2;
+
+            background: linear-gradient(
+                135deg,
+                #020817,
+                #071B49,
+                #0B2D65
+            );
+
+            border-top: 3px solid var(--gold);
+
+            font-size: 11px;
+        }
+
+        .footer strong {
+            color: var(--gold);
+            font-size: 11px;
+            letter-spacing: .8px;
+        }
+
+        .footer-divider {
+            display: inline-block;
+
+            width: 1px;
+            height: 13px;
+
+            margin: 0 10px;
+
+            vertical-align: middle;
+            background: rgba(255,255,255,.25);
+        }
+
+        .footer-tagline {
+            margin-top: 5px;
+            color: #aab8d0;
+            font-size: 10px;
+        }
+
+        /* ==============================
+           ACCESSIBILITY
+        ============================== */
+
+        :focus-visible {
+            outline: 3px solid rgba(215,168,62,.65);
+            outline-offset: 3px;
+        }
+
+        /* ==============================
+           RESPONSIVENESS
+        ============================== */
+
+        @media (max-width: 991.98px) {
+            .navbar-nav {
+                align-items: stretch;
+                gap: 3px;
+                padding-top: 13px;
+            }
+
+            .navbar .nav-link {
+                padding: 11px 12px !important;
+            }
+        }
+
+        @media (max-width: 767.98px) {
+            .navbar {
+                padding: 11px 0;
+            }
+
+            .navbar-brand {
+                font-size: 23px;
+            }
+
+            .page-wrapper {
+                min-height: 65vh;
+                padding-top: 24px;
+                padding-bottom: 42px;
+            }
+
+            .hero {
+                padding: 28px 22px;
+                border-radius: 16px;
+            }
+
+            .hero h1 {
+                letter-spacing: -.7px;
+            }
+
+            .card-body {
+                padding: 19px;
+            }
+
+            .card-header {
+                padding: 15px 18px;
+            }
+
+            .footer {
+                padding: 22px 0;
+                text-align: center;
+            }
+
+            .footer-divider {
+                display: none;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .brand-subtitle {
+                font-size: 7px;
+                letter-spacing: 1.7px;
+            }
+
+            .page-wrapper {
+                padding-right: 14px;
+                padding-left: 14px;
+            }
+
+            .btn {
+                padding: 9px 14px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                transition-duration: .01ms !important;
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+            }
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+    <!-- NAVIGATION -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+
+            <a class="navbar-brand" href="/" aria-label="D-CDR CBT Portal home">
+                <span>D-<span class="brand-mark">CDR</span></span>
+                <span class="brand-subtitle">COMPUTER BASED TEST</span>
+            </a>
+
+            <button class="navbar-toggler"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#mainNavbar"
+                    aria-controls="mainNavbar"
+                    aria-expanded="false"
+                    aria-label="Toggle navigation">
+
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainNavbar">
+
+                <div class="navbar-nav ms-auto">
+
+                    {% if user.is_authenticated %}
+
+                        <a class="nav-link" href="{% url 'coordinator_dashboard' %}">
+                            <i class="bi bi-grid-1x2-fill"></i>
+                            Dashboard
+                        </a>
+
+                        <a class="nav-link" href="{% url 'coordinator_logout' %}">
+                            <i class="bi bi-box-arrow-right"></i>
+                            Logout
+                        </a>
+
+                    {% else %}
+
+                        {# Add public navigation links here when needed. #}
+
+                    {% endif %}
+
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main>
+
+        <div class="container page-wrapper">
+
+            {% if messages %}
+                {% for message in messages %}
+
+                    <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show mb-4"
+                         role="alert">
+
+                        <i class="bi bi-info-circle-fill me-2"></i>
+
+                        {{ message }}
+
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="alert"
+                                aria-label="Close">
+                        </button>
+
+                    </div>
+
+                {% endfor %}
+            {% endif %}
+
+            {% block content %}
+            {% endblock %}
+
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+
+        <div class="container">
+
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+
+                <div>
+                    <strong>D-CDR CBT PORTAL</strong>
+                    <span class="footer-divider"></span>
+                    <span>Computer-Based Testing Platform</span>
+
+                    <div class="footer-tagline">
+                        Excellence Through Learning and Assessment.
+                    </div>
+                </div>
+
+                <div>
+                    © {% now "Y" %} D-CDR Academy. All rights reserved.
+                </div>
+
+            </div>
+
+        </div>
+
+    </footer>
+
+    <!-- BOOTSTRAP JAVASCRIPT -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    {% block scripts %}{% endblock %}
+
+</body>
+</html>

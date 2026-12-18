@@ -1,0 +1,421 @@
+
+{% extends "base.html" %}
+
+{% block title %}Examination Result | D-CDR CBT Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+    .result-hero {
+        background: linear-gradient(120deg, #102f52, #245987);
+        color: white;
+        padding: 35px 25px;
+        border-radius: 20px;
+        text-align: center;
+        margin-bottom: 25px;
+    }
+
+    .result-icon {
+        width: 65px;
+        height: 65px;
+        background: rgba(255,255,255,.15);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 15px;
+        font-size: 30px;
+        color: #e4b64f;
+    }
+
+    .result-hero h2 {
+        font-weight: 800;
+    }
+
+    .result-hero p {
+        color: rgba(255,255,255,.8);
+        margin-bottom: 0;
+    }
+
+    .score-card {
+        background: white;
+        border: 1px solid #e7edf5;
+        border-radius: 16px;
+        padding: 25px;
+        margin-bottom: 25px;
+        text-align: center;
+    }
+
+    .score-value {
+        font-size: 45px;
+        font-weight: 800;
+        color: #173d67;
+    }
+
+    .score-label {
+        color: #728096;
+        font-size: 13px;
+    }
+
+    .review-heading {
+        color: #102f52;
+        font-weight: 800;
+        margin-bottom: 18px;
+    }
+
+    .review-card {
+        background: white;
+        border: 1px solid #e7edf5;
+        border-radius: 15px;
+        padding: 22px;
+        margin-bottom: 18px;
+    }
+
+    .question-number {
+        background: #eaf1f9;
+        color: #173d67;
+        min-width: 36px;
+        height: 36px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9px;
+        font-weight: 800;
+        margin-right: 10px;
+    }
+
+    .question-text {
+        color: #183653;
+        font-weight: 700;
+        line-height: 1.7;
+    }
+
+    .marks-badge {
+        display: inline-block;
+        background: #fff4d9;
+        color: #98701b;
+        padding: 5px 10px;
+        border-radius: 7px;
+        font-size: 12px;
+        font-weight: 700;
+        margin-top: 10px;
+    }
+
+    .answer-option {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 13px 15px;
+        border: 1px solid #e5eaf0;
+        border-radius: 10px;
+        margin-top: 10px;
+        background: #fff;
+    }
+
+    .answer-option.correct {
+        background: #e9f8ef;
+        border: 1px solid #35a866;
+        color: #176b39;
+    }
+
+    .answer-option.wrong {
+        background: #fff0f0;
+        border: 1px solid #dc5555;
+        color: #a52b2b;
+    }
+
+    .answer-option.neutral {
+        background: #f8fafd;
+    }
+
+    .option-letter {
+        font-weight: 800;
+        min-width: 22px;
+    }
+
+    .option-content {
+        flex-grow: 1;
+        line-height: 1.6;
+    }
+
+    .answer-status {
+        font-size: 12px;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    .review-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 20px;
+        font-size: 13px;
+        color: #64748b;
+    }
+
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .legend-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 4px;
+    }
+
+    .correct-dot {
+        background: #35a866;
+    }
+
+    .wrong-dot {
+        background: #dc5555;
+    }
+
+    .neutral-dot {
+        background: #d8e0e9;
+    }
+
+    .result-footer {
+        background: white;
+        border: 1px solid #e7edf5;
+        border-radius: 15px;
+        padding: 25px;
+        text-align: center;
+    }
+
+    @media(max-width: 576px) {
+        .review-card {
+            padding: 16px;
+        }
+
+        .answer-option {
+            padding: 11px;
+        }
+
+        .answer-status {
+            font-size: 10px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<!-- Submission Confirmation -->
+<div class="result-hero">
+
+    <div class="result-icon">
+        <i class="bi bi-check-circle-fill"></i>
+    </div>
+
+    <h2>Examination Submitted!</h2>
+
+    <p>
+        {{ attempt.student.full_name }},
+        your examination submission has been recorded successfully.
+    </p>
+
+</div>
+
+
+<!-- Score Display -->
+{% if attempt.quiz.show_result_immediately %}
+
+    <div class="score-card">
+
+        <span class="score-label text-uppercase fw-bold">
+            Your Examination Score
+        </span>
+
+        <div class="score-value">
+            {{ attempt.score }}
+            <span class="fs-4 text-muted">
+                / {{ attempt.quiz.total_marks }}
+            </span>
+        </div>
+
+        <p class="text-muted mb-0">
+            <i class="bi bi-award me-1"></i>
+            Your result is available.
+        </p>
+
+    </div>
+
+{% else %}
+
+    <div class="score-card">
+
+        <i class="bi bi-hourglass-split fs-1 text-warning"></i>
+
+        <h5 class="fw-bold mt-3">Result Pending</h5>
+
+        <p class="text-muted mb-0">
+            Your result will be released by the coordinator.
+        </p>
+
+    </div>
+
+{% endif %}
+
+
+<!-- Answer Review -->
+<h4 class="review-heading">
+    <i class="bi bi-journal-check me-2"></i>
+    Examination Review
+</h4>
+
+<div class="review-legend">
+
+    <div class="legend-item">
+        <span class="legend-dot correct-dot"></span>
+        Correct Answer
+    </div>
+
+    <div class="legend-item">
+        <span class="legend-dot wrong-dot"></span>
+        Your Incorrect Answer
+    </div>
+
+    <div class="legend-item">
+        <span class="legend-dot neutral-dot"></span>
+        Other Options
+    </div>
+
+</div>
+
+
+<!-- Questions and Answers -->
+{% for item in question_reviews %}
+
+    {% with q=item.question %}
+
+        <div class="review-card">
+
+            <!-- Question -->
+            <div class="d-flex align-items-start">
+
+                <span class="question-number">
+                    {{ forloop.counter }}
+                </span>
+
+                <div class="flex-grow-1">
+
+                    <div class="question-text">
+                        {{ q.text|linebreaksbr }}
+                    </div>
+
+                    <span class="marks-badge">
+                        {{ q.marks }} mark(s)
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- Options -->
+            <div class="mt-3">
+
+                {% for option in q.options.all %}
+
+                    {% if option.is_correct %}
+
+                        <!-- Correct option: GREEN -->
+                        <div class="answer-option correct">
+
+                            <span class="option-letter">
+                                {{ option.label }}.
+                            </span>
+
+                            <div class="option-content">
+                                {{ option.text }}
+                            </div>
+
+                            <span class="answer-status">
+                                <i class="bi bi-check-circle-fill me-1"></i>
+                                Correct Answer
+                            </span>
+
+                        </div>
+
+                    {% elif option.id == item.selected_option_id %}
+
+                        <!-- Student's wrong answer: RED -->
+                        <div class="answer-option wrong">
+
+                            <span class="option-letter">
+                                {{ option.label }}.
+                            </span>
+
+                            <div class="option-content">
+                                {{ option.text }}
+                            </div>
+
+                            <span class="answer-status">
+                                <i class="bi bi-x-circle-fill me-1"></i>
+                                Your Answer
+                            </span>
+
+                        </div>
+
+                    {% else %}
+
+                        <!-- Other options: GREY -->
+                        <div class="answer-option neutral">
+
+                            <span class="option-letter">
+                                {{ option.label }}.
+                            </span>
+
+                            <div class="option-content">
+                                {{ option.text }}
+                            </div>
+
+                        </div>
+
+                    {% endif %}
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+    {% endwith %}
+
+{% empty %}
+
+    <div class="card p-4 text-center">
+
+        <i class="bi bi-journal-x fs-1 text-muted mb-2"></i>
+
+        <p class="text-muted mb-0">
+            No questions are available for review.
+        </p>
+
+    </div>
+
+{% endfor %}
+
+
+<!-- Footer -->
+<div class="result-footer mt-4">
+
+    <h5 class="fw-bold">
+        Thank You for Taking the Examination
+    </h5>
+
+    <p class="text-muted">
+        Your examination has been submitted successfully.
+    </p>
+
+    <a href="/" class="btn btn-primary px-4">
+        <i class="bi bi-house-door me-2"></i>
+        Back to Courses
+    </a>
+
+</div>
+
+{% endblock %}

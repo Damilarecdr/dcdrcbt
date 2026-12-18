@@ -1,0 +1,945 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ attempt.quiz.title }} | D-CDR CBT Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background: #f3f6fb;
+    }
+
+    .exam-wrapper {
+        max-width: 1050px;
+        margin: auto;
+    }
+
+    /* HEADER */
+    .exam-header {
+        background: linear-gradient(120deg, #102f52, #245987);
+        color: white;
+        border-radius: 15px;
+        padding: 17px 22px;
+        margin-bottom: 20px;
+        position: sticky;
+        top: 8px;
+        z-index: 1000;
+        box-shadow: 0 6px 20px rgba(16,47,82,.15);
+    }
+
+    .exam-header h3 {
+        font-size: 21px;
+        font-weight: 800;
+        margin-bottom: 5px;
+    }
+
+    .student-name {
+        color: rgba(255,255,255,.8);
+        font-size: 13px;
+    }
+
+    .timer-card {
+        background: rgba(255,255,255,.12);
+        border: 1px solid rgba(255,255,255,.2);
+        border-radius: 12px;
+        padding: 10px 16px;
+        text-align: center;
+        min-width: 135px;
+    }
+
+    .timer-label {
+        display: block;
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: rgba(255,255,255,.75);
+        margin-bottom: 4px;
+    }
+
+    #timer {
+        font-size: 27px;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+    }
+
+    #timer.danger {
+        color: #ff7777;
+    }
+
+    /* PROGRESS */
+    .progress-card {
+        background: white;
+        border: 1px solid #e7edf5;
+        border-radius: 14px;
+        padding: 16px 20px;
+        margin-bottom: 18px;
+    }
+
+    .progress {
+        height: 8px;
+        background: #eaf0f7;
+        border-radius: 20px;
+    }
+
+    .progress-bar {
+        background: #245987;
+        border-radius: 20px;
+        transition: width .3s ease;
+    }
+
+    .progress-info {
+        display: flex;
+        justify-content: space-between;
+        font-size: 13px;
+        color: #64748b;
+        margin-bottom: 10px;
+    }
+
+    /* QUESTION NAVIGATION */
+    .navigation-card {
+        background: white;
+        border: 1px solid #e7edf5;
+        border-radius: 14px;
+        padding: 16px 18px;
+        margin-bottom: 18px;
+    }
+
+    .question-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 12px;
+    }
+
+    .question-jump {
+        width: 37px;
+        height: 37px;
+        border: 1px solid #dce5ef;
+        background: #f8fafc;
+        color: #40536a;
+        border-radius: 9px;
+        font-weight: 700;
+        font-size: 13px;
+        transition: .2s;
+    }
+
+    .question-jump.active {
+        background: #173d67;
+        color: white;
+        border-color: #173d67;
+    }
+
+    .question-jump.answered {
+        background: #e5f6ed;
+        color: #16834b;
+        border-color: #b9e5ca;
+    }
+
+    .question-jump.active.answered {
+        background: #173d67;
+        color: white;
+        border-color: #173d67;
+    }
+
+    /* QUESTION CARD */
+    .question-card {
+        border: 1px solid #e7edf5;
+        border-radius: 16px;
+        padding: 28px;
+        background: white;
+        box-shadow: 0 4px 16px rgba(16,47,82,.04);
+        min-height: 350px;
+    }
+
+    .question-number {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 43px;
+        height: 43px;
+        border-radius: 11px;
+        background: #eaf1f9;
+        color: #173d67;
+        font-weight: 800;
+        font-size: 17px;
+        flex-shrink: 0;
+    }
+
+    .question-text {
+        color: #183653;
+        font-size: 17px;
+        font-weight: 700;
+        line-height: 1.8;
+        min-width: 0;
+    }
+
+    .question-marks {
+        display: inline-block;
+        background: #fff4d9;
+        color: #98701b;
+        border-radius: 6px;
+        padding: 5px 10px;
+        font-size: 12px;
+        font-weight: 700;
+        margin-top: 12px;
+    }
+
+    /* MATHEMATICAL EQUATIONS */
+    .math-content {
+        max-width: 100%;
+        overflow-wrap: break-word;
+        word-wrap: break-word;
+    }
+
+    .question-text mjx-container,
+    .option-text mjx-container {
+        max-width: 100%;
+    }
+
+    mjx-container[display="true"] {
+        max-width: 100%;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding: 8px 0;
+        margin: 15px 0 !important;
+    }
+
+    /* OPTIONS */
+    .option-label {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 15px;
+        border: 1px solid #e3e9f1;
+        border-radius: 11px;
+        margin-top: 12px;
+        cursor: pointer;
+        transition: .2s;
+        background: white;
+    }
+
+    .option-label:hover {
+        background: #f5f9fd;
+        border-color: #9bb5d1;
+    }
+
+    .option-label:has(input:checked) {
+        background: #edf5ff;
+        border-color: #245987;
+        box-shadow: 0 0 0 2px rgba(36,89,135,.08);
+    }
+
+    .option-label input {
+        margin-top: 4px;
+        accent-color: #173d67;
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+    }
+
+    .option-text {
+        color: #35465b;
+        line-height: 1.7;
+        min-width: 0;
+    }
+
+    .option-letter {
+        font-weight: 800;
+        color: #173d67;
+        margin-right: 5px;
+    }
+
+    /* NAVIGATION BUTTONS */
+    .navigation-buttons {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 20px;
+    }
+
+    .nav-btn {
+        padding: 12px 25px;
+        border-radius: 10px;
+        font-weight: 700;
+        min-width: 130px;
+    }
+
+    .prev-btn {
+        background: white;
+        color: #173d67;
+        border: 1px solid #cbd7e5;
+    }
+
+    .prev-btn:hover {
+        background: #edf3fa;
+    }
+
+    .next-btn {
+        background: #173d67;
+        color: white;
+        border: 1px solid #173d67;
+    }
+
+    .next-btn:hover {
+        background: #245987;
+        color: white;
+    }
+
+    .submit-btn {
+        background: #16834b;
+        color: white;
+        border: 1px solid #16834b;
+    }
+
+    .submit-btn:hover {
+        background: #116b3d;
+        color: white;
+    }
+
+    .nav-btn:disabled {
+        opacity: .4;
+        cursor: not-allowed;
+    }
+
+    /* SUBMISSION */
+    .submit-section {
+        background: white;
+        border: 1px solid #e7edf5;
+        border-radius: 15px;
+        padding: 22px;
+        margin-top: 22px;
+        text-align: center;
+    }
+
+    .warning-text {
+        color: #7b8798;
+        font-size: 13px;
+    }
+
+    @media(max-width: 576px) {
+        .exam-header {
+            padding: 13px;
+            top: 4px;
+        }
+
+        .exam-header h3 {
+            font-size: 17px;
+        }
+
+        .timer-card {
+            margin-top: 12px;
+            width: 100%;
+            padding: 7px;
+        }
+
+        #timer {
+            font-size: 23px;
+        }
+
+        .question-card {
+            padding: 19px 15px;
+            min-height: 320px;
+        }
+
+        .question-text {
+            font-size: 15px;
+        }
+
+        .option-label {
+            padding: 12px;
+            gap: 9px;
+        }
+
+        .nav-btn {
+            min-width: 0;
+            flex: 1;
+            padding: 12px 10px;
+            font-size: 13px;
+        }
+
+        .question-jump {
+            width: 34px;
+            height: 34px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="exam-wrapper">
+
+    <!-- EXAM HEADER -->
+    <div class="exam-header">
+        <div class="row align-items-center">
+
+            <div class="col-md-8">
+
+                <span class="badge bg-light text-dark mb-2">
+                    <i class="bi bi-pencil-square me-1"></i>
+                    ONLINE EXAMINATION
+                </span>
+
+                <h3>{{ attempt.quiz.title }}</h3>
+
+                <div class="student-name">
+                    <i class="bi bi-person-circle me-1"></i>
+                    {{ attempt.student.full_name }}
+                </div>
+
+            </div>
+
+            <div class="col-md-4">
+                <div class="timer-card ms-md-auto">
+
+                    <span class="timer-label">
+                        <i class="bi bi-clock me-1"></i>
+                        Time Remaining
+                    </span>
+
+                    <span id="timer">00:00</span>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- EXAM FORM -->
+    <form method="post" id="exam-form">
+
+        {% csrf_token %}
+
+        <!-- PROGRESS -->
+        <div class="progress-card">
+
+            <div class="progress-info">
+                <span>
+                    <strong id="current-progress">Question 1</strong>
+                </span>
+
+                <span>
+                    <span id="answered-count">0</span> /
+                    <span id="total-count">0</span> Answered
+                </span>
+            </div>
+
+            <div class="progress">
+                <div
+                    class="progress-bar"
+                    id="progress-bar"
+                    style="width: 0%">
+                </div>
+            </div>
+
+        </div>
+
+
+        <!-- QUESTION NAVIGATION -->
+        <div class="navigation-card">
+
+            <div class="d-flex justify-content-between align-items-center">
+
+                <strong style="color:#183653;">
+                    <i class="bi bi-grid-3x3-gap me-1"></i>
+                    Question Navigator
+                </strong>
+
+                <small class="text-muted">Jump to any question</small>
+
+            </div>
+
+            <div class="question-grid" id="question-grid">
+
+                {% for q in questions %}
+                    <button
+                        type="button"
+                        class="question-jump"
+                        data-index="{{ forloop.counter0 }}">
+                        {{ forloop.counter }}
+                    </button>
+                {% endfor %}
+
+            </div>
+
+            <div class="d-flex flex-wrap gap-3 mt-3">
+
+                <small class="text-muted">
+                    <span style="color:#16834b;">●</span> Answered
+                </small>
+
+                <small class="text-muted">
+                    <span style="color:#9ca3af;">●</span> Unanswered
+                </small>
+
+                <small class="text-muted">
+                    <span style="color:#173d67;">●</span> Current
+                </small>
+
+            </div>
+
+        </div>
+
+
+        <!-- QUESTIONS -->
+        <div id="questions-container">
+
+            {% for q in questions %}
+
+                <div
+                    class="question-card question-page"
+                    data-index="{{ forloop.counter0 }}"
+                    {% if not forloop.first %}style="display:none;"{% endif %}>
+
+                    <div class="d-flex align-items-start gap-3">
+
+                        <span class="question-number">
+                            {{ forloop.counter }}
+                        </span>
+
+                        <div class="flex-grow-1">
+
+                            <div class="question-text math-content">
+                                {{ q.text|linebreaksbr }}
+                            </div>
+
+                            <span class="question-marks">
+                                <i class="bi bi-award me-1"></i>
+                                {{ q.marks }} mark(s)
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- OPTIONS -->
+                    <div class="mt-4">
+
+                        {% for option in q.options.all %}
+
+                            <label class="option-label">
+
+                                <input
+                                    type="radio"
+                                    name="question_{{ q.id }}"
+                                    value="{{ option.id }}"
+                                    class="answer-input"
+                                    data-question="{{ forloop.parentloop.counter0 }}"
+                                >
+
+                                <span class="option-text math-content">
+
+                                    <span class="option-letter">
+                                        {{ option.label }}.
+                                    </span>
+
+                                    {{ option.text }}
+
+                                </span>
+
+                            </label>
+
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+
+        <!-- PREVIOUS / NEXT -->
+        <div class="navigation-buttons">
+
+            <button
+                type="button"
+                class="btn nav-btn prev-btn"
+                id="prev-btn"
+                disabled>
+
+                <i class="bi bi-arrow-left me-2"></i>
+                Previous
+
+            </button>
+
+
+            <button
+                type="button"
+                class="btn nav-btn next-btn"
+                id="next-btn">
+
+                Next
+                <i class="bi bi-arrow-right ms-2"></i>
+
+            </button>
+
+
+            <button
+                type="button"
+                class="btn nav-btn submit-btn"
+                id="last-submit-btn"
+                style="display:none;">
+
+                <i class="bi bi-check-circle me-1"></i>
+                Submit Exam
+
+            </button>
+
+        </div>
+
+
+        <!-- FINAL SUBMISSION -->
+        <div class="submit-section">
+
+            <i class="bi bi-shield-check fs-2 text-success"></i>
+
+            <h5 class="fw-bold mt-2">Examination Submission</h5>
+
+            <p class="warning-text">
+                Ensure you have reviewed your answers before submitting.
+                You cannot change your answers after submission.
+            </p>
+
+            <button
+                type="submit"
+                class="btn btn-success px-4 py-2 fw-bold"
+                name="submit_exam"
+                value="1"
+                id="final-submit"
+                onclick="return confirm('Are you sure you want to submit your examination?')">
+
+                <i class="bi bi-send me-2"></i>
+                Submit Examination
+
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<!-- MATHJAX CONFIGURATION -->
+<script>
+window.MathJax = {
+    tex: {
+        inlineMath: [
+            ['\\(', '\\)'],
+            ['$', '$']
+        ],
+        displayMath: [
+            ['\\[', '\\]'],
+            ['$$', '$$']
+        ],
+        processEscapes: true,
+        packages: {
+            '[+]': ['ams']
+        }
+    },
+
+    options: {
+        skipHtmlTags: [
+            'script',
+            'noscript',
+            'style',
+            'textarea',
+            'pre',
+            'code'
+        ]
+    },
+
+    chtml: {
+        scale: 1.1,
+        matchFontHeight: false
+    },
+
+    startup: {
+        typeset: true
+    }
+};
+</script>
+
+<!-- MATHJAX LIBRARY -->
+<script
+    defer
+    src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+</script>
+
+
+<!-- EXAM JAVASCRIPT -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const pages = document.querySelectorAll(".question-page");
+    const jumpButtons = document.querySelectorAll(".question-jump");
+
+    const prevBtn = document.getElementById("prev-btn");
+    const nextBtn = document.getElementById("next-btn");
+    const lastSubmitBtn = document.getElementById("last-submit-btn");
+
+    const progressBar = document.getElementById("progress-bar");
+    const currentProgress = document.getElementById("current-progress");
+
+    const answeredCount = document.getElementById("answered-count");
+    const totalCount = document.getElementById("total-count");
+
+    const form = document.getElementById("exam-form");
+
+    let currentQuestion = 0;
+    const totalQuestions = pages.length;
+
+    totalCount.textContent = totalQuestions;
+
+
+    /* RENDER MATHEMATICS */
+    function renderMath(element) {
+
+        if (
+            window.MathJax &&
+            MathJax.typesetPromise &&
+            MathJax.startup &&
+            MathJax.startup.promise
+        ) {
+            MathJax.startup.promise.then(function () {
+
+                MathJax.typesetClear([element]);
+
+                return MathJax.typesetPromise([element]);
+
+            }).catch(function (error) {
+                console.error("MathJax error:", error);
+            });
+        }
+    }
+
+
+    /* SHOW QUESTION */
+    function showQuestion(index) {
+
+        if (index < 0 || index >= totalQuestions) return;
+
+        currentQuestion = index;
+
+        pages.forEach((page, i) => {
+
+            page.style.display = i === index ? "block" : "none";
+
+        });
+
+        jumpButtons.forEach((button, i) => {
+
+            button.classList.toggle("active", i === index);
+
+            const questionInputs = pages[i].querySelectorAll(
+                'input[type="radio"]'
+            );
+
+            const answered = Array.from(questionInputs).some(
+                input => input.checked
+            );
+
+            button.classList.toggle("answered", answered);
+
+        });
+
+        prevBtn.disabled = index === 0;
+
+        if (index === totalQuestions - 1) {
+
+            nextBtn.style.display = "none";
+            lastSubmitBtn.style.display = "block";
+
+        } else {
+
+            nextBtn.style.display = "block";
+            lastSubmitBtn.style.display = "none";
+
+        }
+
+        currentProgress.textContent =
+            `Question ${index + 1} of ${totalQuestions}`;
+
+        progressBar.style.width =
+            `${((index + 1) / totalQuestions) * 100}%`;
+
+        updateAnsweredCount();
+
+        // Render equations in the currently displayed question.
+        renderMath(pages[index]);
+
+    }
+
+
+    /* COUNT ANSWERS */
+    function updateAnsweredCount() {
+
+        let answered = 0;
+
+        pages.forEach(page => {
+
+            const selected = page.querySelector(
+                'input[type="radio"]:checked'
+            );
+
+            if (selected) answered++;
+
+        });
+
+        answeredCount.textContent = answered;
+
+        jumpButtons.forEach((button, i) => {
+
+            const selected = pages[i].querySelector(
+                'input[type="radio"]:checked'
+            );
+
+            button.classList.toggle("answered", !!selected);
+
+        });
+
+    }
+
+
+    /* NEXT */
+    nextBtn.addEventListener("click", function () {
+
+        showQuestion(currentQuestion + 1);
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+
+    });
+
+
+    /* PREVIOUS */
+    prevBtn.addEventListener("click", function () {
+
+        showQuestion(currentQuestion - 1);
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+
+    });
+
+
+    /* DIRECT QUESTION NAVIGATION */
+    jumpButtons.forEach(button => {
+
+        button.addEventListener("click", function () {
+
+            const index = parseInt(this.dataset.index);
+
+            showQuestion(index);
+
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
+
+        });
+
+    });
+
+
+    /* ANSWER SELECTION */
+    document.querySelectorAll(".answer-input").forEach(input => {
+
+        input.addEventListener("change", updateAnsweredCount);
+
+    });
+
+
+    /* SUBMIT FROM LAST QUESTION */
+    lastSubmitBtn.addEventListener("click", function () {
+
+        if (confirm("Are you sure you want to submit your examination?")) {
+
+            submitExam();
+
+        }
+
+    });
+
+
+    /* SUBMIT EXAM */
+    function submitExam() {
+
+        const submitInput = document.createElement("input");
+
+        submitInput.type = "hidden";
+        submitInput.name = "submit_exam";
+        submitInput.value = "1";
+
+        form.appendChild(submitInput);
+
+        form.submit();
+
+    }
+
+
+    /* INITIALISE */
+    if (totalQuestions > 0) {
+        showQuestion(0);
+    }
+
+
+    /* TIMER */
+    let seconds = Math.max(
+        0,
+        Number("{{ remaining|default:0 }}")
+    );
+
+    const timerOutput = document.getElementById("timer");
+
+    let timerInterval;
+
+    function tick() {
+
+        const minutes = Math.floor(seconds / 60);
+        const secs = seconds % 60;
+
+        timerOutput.textContent =
+            `${String(minutes).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+
+        if (seconds <= 60) {
+            timerOutput.classList.add("danger");
+        }
+
+        if (seconds <= 0) {
+
+            clearInterval(timerInterval);
+
+            timerOutput.textContent = "00:00";
+
+            submitExam();
+
+            return;
+
+        }
+
+        seconds--;
+
+    }
+
+    tick();
+
+    timerInterval = setInterval(tick, 1000);
+
+});
+</script>
+
+{% endblock %}

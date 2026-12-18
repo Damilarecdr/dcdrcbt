@@ -1,0 +1,386 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ heading }} | D-CDR CBT Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --navy: #102b4e;
+        --navy-light: #1d4773;
+        --gold: #d6a642;
+        --background: #f4f7fb;
+        --border: #e3eaf2;
+        --muted: #718096;
+    }
+
+    body {
+        background: var(--background);
+    }
+
+    .form-page {
+        max-width: 1050px;
+        margin: auto;
+        padding: 30px 15px 55px;
+    }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: var(--navy-light);
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 20px;
+    }
+
+    .back-link:hover {
+        color: var(--gold);
+    }
+
+    .form-hero {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(120deg, #102b4e, #1d4d7a);
+        padding: 30px 32px;
+        border-radius: 18px;
+        color: white;
+        margin-bottom: 25px;
+        box-shadow: 0 10px 25px rgba(16,43,78,.10);
+    }
+
+    .form-hero::after {
+        content: "";
+        position: absolute;
+        width: 200px;
+        height: 200px;
+        border: 30px solid rgba(255,255,255,.05);
+        border-radius: 50%;
+        right: -45px;
+        top: -100px;
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    .hero-label {
+        display: inline-block;
+        background: rgba(255,255,255,.12);
+        padding: 7px 12px;
+        border-radius: 30px;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        margin-bottom: 12px;
+    }
+
+    .form-hero h1 {
+        font-size: clamp(23px, 4vw, 30px);
+        font-weight: 800;
+        margin-bottom: 8px;
+        overflow-wrap: anywhere;
+    }
+
+    .form-hero p {
+        color: rgba(255,255,255,.75);
+        font-size: 13px;
+        margin: 0;
+        line-height: 1.7;
+    }
+
+    .form-card {
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 17px;
+        overflow: hidden;
+        box-shadow: 0 5px 20px rgba(20,45,75,.045);
+    }
+
+    .form-card-header {
+        padding: 22px 27px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .form-card-header h3 {
+        color: var(--navy);
+        font-size: 17px;
+        font-weight: 800;
+        margin: 0 0 5px;
+    }
+
+    .form-card-header p {
+        color: var(--muted);
+        font-size: 12px;
+        margin: 0;
+    }
+
+    .form-body {
+        padding: 28px;
+    }
+
+    .field-group {
+        margin-bottom: 22px;
+    }
+
+    .field-group label {
+        display: block;
+        color: #26364a;
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .field-group input:not([type="checkbox"]):not([type="radio"]),
+    .field-group select,
+    .field-group textarea {
+        width: 100%;
+        border: 1px solid #dce4ed;
+        border-radius: 9px;
+        padding: 12px 14px;
+        font-size: 13px;
+        color: #26364a;
+        background: #fbfcfe;
+        outline: none;
+        transition: .2s ease;
+    }
+
+    .field-group input:focus,
+    .field-group select:focus,
+    .field-group textarea:focus {
+        border-color: var(--navy-light);
+        background: white;
+        box-shadow: 0 0 0 3px rgba(29,71,115,.09);
+    }
+
+    .field-group textarea {
+        min-height: 120px;
+        resize: vertical;
+    }
+
+    .field-group input[type="checkbox"],
+    .field-group input[type="radio"] {
+        accent-color: var(--navy);
+        margin-right: 7px;
+    }
+
+    .field-group input[type="checkbox"] + label,
+    .field-group input[type="radio"] + label {
+        display: inline;
+    }
+
+    .field-group .helptext {
+        display: block;
+        color: var(--muted);
+        font-size: 11px;
+        margin-top: 7px;
+        line-height: 1.5;
+    }
+
+    .field-group .errorlist,
+    .form-errors {
+        color: #c0392b;
+        font-size: 12px;
+        padding-left: 18px;
+        margin-top: 6px;
+    }
+
+    .field-group ul {
+        padding-left: 20px;
+        color: var(--muted);
+        font-size: 11px;
+        margin-top: 7px;
+    }
+
+    .question-info {
+        background: #f0f5fb;
+        border: 1px solid #dce8f5;
+        border-left: 4px solid var(--navy-light);
+        padding: 14px 16px;
+        border-radius: 8px;
+        margin-bottom: 22px;
+        color: #42546b;
+        font-size: 12px;
+        line-height: 1.7;
+    }
+
+    .question-info strong {
+        color: var(--navy);
+    }
+
+    .form-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 20px 28px;
+        background: #fafbfd;
+        border-top: 1px solid var(--border);
+    }
+
+    .btn-save {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        background: var(--navy);
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 9px;
+        font-size: 13px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: .2s ease;
+    }
+
+    .btn-save:hover {
+        background: var(--navy-light);
+        transform: translateY(-2px);
+        color: white;
+    }
+
+    .required-note {
+        color: var(--muted);
+        font-size: 11px;
+    }
+
+    @media (max-width: 600px) {
+        .form-page {
+            padding: 15px 10px 35px;
+        }
+
+        .form-hero {
+            padding: 25px 20px;
+            border-radius: 14px;
+        }
+
+        .form-body {
+            padding: 20px;
+        }
+
+        .form-card-header {
+            padding: 18px 20px;
+        }
+
+        .form-footer {
+            padding: 17px 20px;
+            flex-direction: column-reverse;
+            align-items: stretch;
+        }
+
+        .btn-save {
+            width: 100%;
+        }
+
+        .required-note {
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="form-page">
+
+    <a href="javascript:history.back()" class="back-link">
+        ← Go Back
+    </a>
+
+    <section class="form-hero">
+        <div class="hero-content">
+
+            <span class="hero-label">
+                D-CDR ACADEMY · MANAGEMENT
+            </span>
+
+            <h1>{{ heading }}</h1>
+
+            <p>
+                Complete the form below and save your changes
+                to update the academic portal.
+            </p>
+
+        </div>
+    </section>
+
+
+    <div class="form-card">
+
+        <div class="form-card-header">
+            <h3>Information Details</h3>
+            <p>Enter the required information in the fields below.</p>
+        </div>
+
+
+        <form method="post">
+
+            {% csrf_token %}
+
+            <div class="form-body">
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                {% if "questions_to_show" in form.fields %}
+                    <div class="question-info">
+                        <strong>Random Question Selection</strong><br>
+                        Set the number of questions each student should
+                        receive during the examination. The system will
+                        randomly select this number from the quiz question
+                        bank for each student's attempt.
+                    </div>
+                {% endif %}
+
+                {% for field in form %}
+
+                    <div class="field-group">
+
+                        {{ field.label_tag }}
+
+                        {{ field }}
+
+                        {% if field.help_text %}
+                            <small class="helptext">
+                                {{ field.help_text }}
+                            </small>
+                        {% endif %}
+
+                        {% if field.errors %}
+                            {{ field.errors }}
+                        {% endif %}
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+
+            <div class="form-footer">
+
+                <span class="required-note">
+                    Please review your information before saving.
+                </span>
+
+                <button type="submit" class="btn-save">
+                    ✓ Save Changes
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

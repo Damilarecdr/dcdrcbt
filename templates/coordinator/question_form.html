@@ -1,0 +1,116 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <div class="card p-4">
+        <a href="{% url 'question_list' quiz.pk %}"
+   class="btn btn-sm btn-outline-dark">
+    View Questions ({{ quiz.questions.count }})
+</a>
+
+        <h3>Add Questions</h3>
+
+        <p class="text-muted">
+            Quiz: {{ quiz.title }}
+        </p>
+
+        <!-- MANUAL QUESTION ENTRY -->
+        <h5 class="mb-3">Option 1: Add Question Manually</h5>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label class="form-label">Question</label>
+                <textarea name="text" class="form-control"
+                          rows="4" required></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Marks</label>
+                <input type="number" name="marks"
+                       class="form-control" value="1"
+                       min="1" required>
+            </div>
+
+            <hr>
+
+            <h5>Answer Options</h5>
+
+            {% for label in "ABCD" %}
+            <div class="mb-3">
+                <label class="form-label">Option {{ label }}</label>
+                <input type="text"
+                       name="option_{{ label }}"
+                       class="form-control"
+                       required>
+            </div>
+            {% endfor %}
+
+            <div class="mb-3">
+                <label class="form-label">Correct Answer</label>
+
+                <select name="correct_answer"
+                        class="form-select" required>
+                    <option value="">Select correct answer</option>
+                    <option value="A">Option A</option>
+                    <option value="B">Option B</option>
+                    <option value="C">Option C</option>
+                    <option value="D">Option D</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Save Question
+            </button>
+
+        </form>
+
+        <hr class="my-4">
+
+        <!-- DOCX UPLOAD -->
+        <h5 class="mb-3">Option 2: Upload Questions from Word</h5>
+
+        <p class="text-muted">
+            Upload a Microsoft Word document (.docx) containing
+            your examination questions and correct answers.
+        </p>
+
+        <form method="POST"
+              action="{% url 'docx_upload' quiz.pk %}"
+              enctype="multipart/form-data">
+
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label class="form-label">Select DOCX File</label>
+
+                <input type="file"
+                       name="docx_file"
+                       class="form-control"
+                       accept=".docx"
+                       required>
+            </div>
+
+            <button type="submit" class="btn btn-success">
+                <i class="bi bi-upload"></i>
+                Upload and Preview Questions
+            </button>
+
+        </form>
+
+        <hr>
+
+        <a href="{% url 'quiz_manage' quiz.pk %}"
+           class="btn btn-secondary">
+            Back to Quiz
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

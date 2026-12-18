@@ -1,0 +1,839 @@
+{% extends "base.html" %}
+
+{% block title %}Quiz Results | D-CDR CBT Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+
+    .results-page {
+        max-width: 1150px;
+        margin: auto;
+        padding: 30px 15px 50px;
+    }
+
+    /* =========================
+       HEADER
+    ========================= */
+
+    .results-header {
+        background: linear-gradient(120deg, #102b4e, #1d4d7a);
+        color: white;
+        padding: 28px;
+        border-radius: 15px;
+        margin-bottom: 25px;
+    }
+
+    .results-header h2 {
+        font-weight: 800;
+        margin-bottom: 8px;
+    }
+
+    .results-header p {
+        color: rgba(255,255,255,.75);
+        margin: 0;
+        font-size: 13px;
+    }
+
+
+    /* =========================
+       LEADERSHIP BOARD
+    ========================= */
+
+    .leaderboard-card {
+        background: white;
+        border: 1px solid #e3eaf2;
+        border-radius: 14px;
+        overflow: hidden;
+        margin-bottom: 25px;
+    }
+
+    .leaderboard-header {
+        padding: 20px;
+        border-bottom: 1px solid #e3eaf2;
+    }
+
+    .leaderboard-header h4 {
+        margin: 0;
+        color: #102b4e;
+        font-weight: 800;
+    }
+
+    .leaderboard-header p {
+        margin: 5px 0 0;
+        color: #718096;
+        font-size: 12px;
+    }
+
+    .leaderboard-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .leaderboard-table th,
+    .leaderboard-table td {
+        padding: 14px 16px;
+        border-bottom: 1px solid #edf0f5;
+        text-align: left;
+        font-size: 13px;
+    }
+
+    .leaderboard-table th {
+        background: #f7f9fc;
+        color: #526176;
+        font-weight: 800;
+    }
+
+    .leaderboard-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .leaderboard-table tbody tr:hover {
+        background: #fafcff;
+    }
+
+    .rank {
+        width: 70px;
+        font-weight: 800;
+        color: #102b4e;
+    }
+
+    .leader-name {
+        font-weight: 800;
+        color: #102b4e;
+    }
+
+    .leader-department {
+        color: #526176;
+    }
+
+    .leader-score {
+        font-weight: 900;
+        color: #102b4e;
+    }
+
+    .leader-status {
+        font-size: 11px;
+        font-weight: 800;
+        padding: 5px 9px;
+        border-radius: 20px;
+        background: #edf7f2;
+        color: #16734b;
+    }
+
+    .first-place {
+        background: #fffaf0 !important;
+    }
+
+    .first-place .rank {
+        color: #b7791f;
+    }
+
+
+    /* =========================
+       RESULTS CARD
+    ========================= */
+
+    .results-card {
+        background: white;
+        border: 1px solid #e3eaf2;
+        border-radius: 14px;
+        overflow: hidden;
+    }
+
+    .results-card-header {
+        padding: 20px;
+        border-bottom: 1px solid #e3eaf2;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .results-card-header h4 {
+        color: #102b4e;
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .results-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+
+    /* =========================
+       SEARCH
+    ========================= */
+
+    .search-box {
+        position: relative;
+    }
+
+    .search-box input {
+        width: 300px;
+        height: 40px;
+        padding: 0 14px 0 38px;
+        border: 1px solid #d9e1eb;
+        border-radius: 8px;
+        outline: none;
+        font-size: 13px;
+        color: #34445a;
+        background: white;
+    }
+
+    .search-box input:focus {
+        border-color: #1d4d7a;
+        box-shadow: 0 0 0 3px rgba(29, 77, 122, .08);
+    }
+
+    .search-icon {
+        position: absolute;
+        left: 13px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #718096;
+        font-size: 15px;
+        pointer-events: none;
+    }
+
+
+    /* =========================
+       DOWNLOAD
+    ========================= */
+
+    .download-btn {
+        background: #102b4e;
+        color: white;
+        text-decoration: none;
+        padding: 10px 16px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .download-btn:hover {
+        background: #1d4d7a;
+        color: white;
+    }
+
+
+    /* =========================
+       RESULTS TABLE
+    ========================= */
+
+    .table-responsive {
+        overflow-x: auto;
+    }
+
+    .results-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 900px;
+    }
+
+    .results-table th,
+    .results-table td {
+        padding: 14px 16px;
+        border-bottom: 1px solid #edf0f5;
+        text-align: left;
+        font-size: 13px;
+    }
+
+    .results-table th {
+        background: #f7f9fc;
+        color: #526176;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .results-table td {
+        color: #34445a;
+    }
+
+    .results-table tbody tr:hover {
+        background: #fafcff;
+    }
+
+    .student-name {
+        color: #102b4e;
+        font-weight: 700;
+    }
+
+    .whatsapp-number {
+        white-space: nowrap;
+    }
+
+    .student-department {
+        color: #34445a;
+    }
+
+    .score {
+        font-weight: 800;
+        color: #102b4e;
+    }
+
+    .view-btn {
+        color: #1d4773;
+        font-weight: 800;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .view-btn:hover {
+        color: #102b4e;
+    }
+
+
+    /* =========================
+       EMPTY STATES
+    ========================= */
+
+    .empty-state {
+        padding: 40px 20px;
+        text-align: center;
+        color: #718096;
+    }
+
+    .empty-state h5 {
+        color: #526176;
+        font-weight: 700;
+    }
+
+    .empty-state p {
+        margin: 0;
+        font-size: 13px;
+    }
+
+    .no-search-results {
+        display: none;
+        padding: 40px 20px;
+        text-align: center;
+        color: #718096;
+    }
+
+
+    /* =========================
+       MOBILE
+    ========================= */
+
+    @media (max-width: 768px) {
+
+        .results-page {
+            padding: 20px 10px 40px;
+        }
+
+        .results-header {
+            padding: 22px;
+        }
+
+        .results-header h2 {
+            font-size: 21px;
+        }
+
+        .results-card-header {
+            align-items: stretch;
+        }
+
+        .results-actions {
+            width: 100%;
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .search-box {
+            width: 100%;
+        }
+
+        .search-box input {
+            width: 100%;
+        }
+
+        .download-btn {
+            text-align: center;
+        }
+
+        .leaderboard-table {
+            min-width: 650px;
+        }
+
+        .leaderboard-card {
+            overflow-x: auto;
+        }
+    }
+
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="results-page">
+
+
+    <!-- =====================================
+         QUIZ HEADER
+    ====================================== -->
+
+    <section class="results-header">
+
+        <h2>
+            {{ quiz.title }}
+        </h2>
+
+        <p>
+            Examination Results · Quiz Code: {{ quiz.code }}
+        </p>
+
+    </section>
+
+
+
+    <!-- =====================================
+         LEADERSHIP BOARD
+    ====================================== -->
+
+    <div class="leaderboard-card">
+
+        <div class="leaderboard-header">
+
+            <h4>
+                Leadership Board
+            </h4>
+
+            <p>
+                Students ranked according to their examination scores.
+            </p>
+
+        </div>
+
+
+        {% if leaderboard %}
+
+        <div class="table-responsive">
+
+            <table class="leaderboard-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Position</th>
+
+                        <th>Student</th>
+
+                        <th>WhatsApp Number</th>
+
+                        <th>Department</th>
+
+                        <th>Score</th>
+
+                        <th>Status</th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for attempt in leaderboard %}
+
+                    <tr
+                        {% if forloop.first %}
+                            class="first-place"
+                        {% endif %}
+                    >
+
+                        <!-- POSITION -->
+
+                        <td class="rank">
+
+                            {% if forloop.first %}
+                                🥇 1st
+                            {% elif forloop.counter == 2 %}
+                                🥈 2nd
+                            {% elif forloop.counter == 3 %}
+                                🥉 3rd
+                            {% else %}
+                                {{ forloop.counter }}th
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- NAME -->
+
+                        <td>
+
+                            <span class="leader-name">
+
+                                {{ attempt.student.full_name }}
+
+                            </span>
+
+                        </td>
+
+
+                        <!-- WHATSAPP -->
+
+                        <td>
+
+                            {{ attempt.student.whatsapp_number }}
+
+                        </td>
+
+
+                        <!-- DEPARTMENT -->
+
+                        <td class="leader-department">
+
+                            {{ attempt.student.department }}
+
+                        </td>
+
+
+                        <!-- SCORE -->
+
+                        <td class="leader-score">
+
+                            {{ attempt.score }}
+
+                        </td>
+
+
+                        <!-- STATUS -->
+
+                        <td>
+
+                            {% if forloop.first %}
+
+                                <span class="leader-status">
+                                    Leading
+                                </span>
+
+                            {% else %}
+
+                                <span>
+                                    Ranked
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-state">
+
+            <h5>
+                No leaderboard available
+            </h5>
+
+            <p>
+                The leaderboard will appear after students submit their examinations.
+            </p>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+
+
+    <!-- =====================================
+         ALL RESULTS
+    ====================================== -->
+
+    <div class="results-card">
+
+        <div class="results-card-header">
+
+            <h4>
+                Student Examination Results
+            </h4>
+
+
+            <div class="results-actions">
+
+                <!-- SEARCH -->
+
+                <div class="search-box">
+
+                    <span class="search-icon">
+                        ⌕
+                    </span>
+
+                    <input
+                        type="text"
+                        id="studentSearch"
+                        placeholder="Search name, department or WhatsApp..."
+                        autocomplete="off"
+                    >
+
+                </div>
+
+
+                <!-- DOWNLOAD -->
+
+                <a
+                    href="{% url 'download_quiz_results' quiz.id %}"
+                    class="download-btn"
+                >
+                    ↓ Download All Results
+                </a>
+
+            </div>
+
+        </div>
+
+
+        {% if attempts %}
+
+        <div class="table-responsive">
+
+            <table
+                class="results-table"
+                id="resultsTable"
+            >
+
+                <thead>
+
+                    <tr>
+
+                        <th>S/N</th>
+
+                        <th>Student</th>
+
+                        <th>WhatsApp Number</th>
+
+                        <th>Department</th>
+
+                        <th>Score</th>
+
+                        <th>Submitted</th>
+
+                        <th>Action</th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for attempt in attempts %}
+
+                    <tr class="result-row">
+
+                        <td>
+                            {{ forloop.counter }}
+                        </td>
+
+
+                        <td>
+
+                            <strong class="student-name">
+
+                                {{ attempt.student.full_name }}
+
+                            </strong>
+
+                        </td>
+
+
+                        <td class="whatsapp-number">
+
+                            {{ attempt.student.whatsapp_number }}
+
+                        </td>
+
+
+                        <td class="student-department">
+
+                            {{ attempt.student.department }}
+
+                        </td>
+
+
+                        <td class="score">
+
+                            {{ attempt.score }}
+
+                        </td>
+
+
+                        <td>
+
+                            {{ attempt.submitted_at|date:"d M Y, h:i A" }}
+
+                        </td>
+
+
+                        <td>
+
+                            <a
+                                href="{% url 'coordinator_student_result' attempt.token %}"
+                                class="view-btn"
+                            >
+                                View Result →
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- NO SEARCH RESULT -->
+
+        <div
+            class="no-search-results"
+            id="noSearchResults"
+        >
+
+            <h5>
+                No matching student found
+            </h5>
+
+            <p>
+                Try searching by student name, department or WhatsApp number.
+            </p>
+
+        </div>
+
+
+        {% else %}
+
+        <div class="empty-state">
+
+            <h5>
+                No submitted results yet
+            </h5>
+
+            <p>
+                Student results will appear here after examinations are submitted.
+            </p>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+
+<!-- =====================================
+     SEARCH SCRIPT
+====================================== -->
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const searchInput =
+        document.getElementById("studentSearch");
+
+    const rows =
+        document.querySelectorAll(".result-row");
+
+    const noResults =
+        document.getElementById("noSearchResults");
+
+
+    if (!searchInput) {
+        return;
+    }
+
+
+    searchInput.addEventListener("input", function () {
+
+        const searchValue =
+            this.value.trim().toLowerCase();
+
+        let visibleRows = 0;
+
+
+        rows.forEach(function (row) {
+
+            const studentName =
+                row.querySelector(".student-name")
+                ?.textContent
+                .trim()
+                .toLowerCase() || "";
+
+
+            const whatsappNumber =
+                row.querySelector(".whatsapp-number")
+                ?.textContent
+                .trim()
+                .toLowerCase() || "";
+
+
+            const department =
+                row.querySelector(".student-department")
+                ?.textContent
+                .trim()
+                .toLowerCase() || "";
+
+
+            const matches =
+                studentName.includes(searchValue) ||
+                whatsappNumber.includes(searchValue) ||
+                department.includes(searchValue);
+
+
+            if (matches) {
+
+                row.style.display = "";
+
+                visibleRows++;
+
+            } else {
+
+                row.style.display = "none";
+
+            }
+
+        });
+
+
+        if (noResults) {
+
+            noResults.style.display =
+                visibleRows === 0
+                    ? "block"
+                    : "none";
+
+        }
+
+    });
+
+});
+
+</script>
+
+{% endblock %}
